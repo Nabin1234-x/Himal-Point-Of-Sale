@@ -31,6 +31,17 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .rc{background:#fff;color:#111;font:12.5px/1.5 "Courier New",ui-monospace,monospace;padding:16px 14px;max-width:340px;margin:0 auto 14px;border-radius:6px;box-shadow:0 2px 12px #0003}.rc .c{text-align:center}.rc .rn{display:block;font:700 19px/1.25 Inter,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}.rc .t{font-weight:700;letter-spacing:5px;margin:4px 0}.rc .hr{border-top:1px dashed #111;margin:7px 0}.rc .kv{display:flex;justify-content:space-between;gap:8px}.rc .gt{border-top:2px solid #111;border-bottom:2px solid #111;padding:5px 0;margin:6px 0;font-size:15px;font-weight:700}.rc table{width:100%}.rc td,.rc th{padding:2px 0;border:0;text-align:right;color:#111;font-size:inherit;font-weight:inherit;vertical-align:top}.rc th{border-bottom:1px solid #111}.rc .n{text-align:left;width:46%}.rc .ft{text-align:center;font-size:11px;margin-top:6px}
 .bars{display:flex;gap:8px;align-items:flex-end;height:160px;margin-top:10px}.bars>div{flex:1;text-align:center;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}
 .wab{background:#25d366;color:#fff}
+.alert{background:var(--er);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;animation:bl 1s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tc{background:var(--cd);border:2px solid var(--br);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:180px;box-shadow:0 1px 3px #0001;transition:.2s}
+.tc.free{border-style:dashed;opacity:.85}
+.tc .tn{font-size:18px}
+.tc .tt{font-size:26px;font-weight:800}
+.tc.billreq{border-color:var(--er);animation:glow 1s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #dc262666}50%{box-shadow:0 0 18px 4px #dc262699}}
+.bd.blink{background:var(--er);color:#fff;animation:bl 1s ease-in-out infinite}
+.rdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--er);box-shadow:0 0 0 0 #dc2626;animation:pulse 1s ease-in-out infinite;margin-right:6px;vertical-align:middle}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #dc262699}70%{box-shadow:0 0 0 10px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
 #pb{display:none}@media print{body>*:not(#pb){display:none!important}body{background:#fff!important}#pb{display:block!important}#pb .rc{box-shadow:none;max-width:none;width:72mm;margin:0 auto;padding:2mm 0;border-radius:0}@page{margin:3mm}}
 </style></head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
@@ -40,10 +51,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import{getDatabase,ref,onValue,get,set,update,push,remove,query,orderByChild,limitToLast}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
-let S={},C={},L=[],G=[],REG=0,IT;
+let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
 withTimeout=(p,ms=12000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('Request timed out. Check your connection.')),ms))]),
 sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join(''),
@@ -52,8 +63,14 @@ busy=on=>$('#ld').classList.toggle('on',on),
 ERR={'auth/invalid-credential':'Wrong email / staff ID or password','auth/invalid-email':'Enter a valid email address','auth/email-already-in-use':'This email is already registered','auth/weak-password':'Password is too weak (min 6 characters)','auth/operation-not-allowed':'Enable Email/Password and Anonymous sign-in in Firebase Authentication','auth/operation-not-supported-in-this-environment':'Open the app from https:// or localhost, not from a local file','auth/network-request-failed':'Network error. Check your connection','auth/too-many-requests':'Too many attempts. Try again later','auth/unauthorized-domain':'Add this domain under Authentication > Settings > Authorized domains','auth/requires-recent-login':'For security: sign out, sign in again, then change the password',PERMISSION_DENIED:'Permission denied. Publish the database rules in Firebase'},
 run=async f=>{busy(1);try{return await withTimeout(Promise.resolve().then(f))}catch(e){toast(ERR[e.code]||String(e.message).replace('Firebase: ',''),'err')}finally{busy(0)}},
 modal=h=>{$('#md').innerHTML=h?`<div class=card>${h}</div>`:'';$('#md').classList.toggle('on',!!h)},
-clr=all=>{L.forEach(u=>u());L=[];if(all){G.forEach(u=>u());G=[]}},
-sub=(p,cb,k,q)=>{let r=ref(db,p);if(q)r=query(r,orderByChild('ts'),limitToLast(q));const u=onValue(r,s=>cb(s.val()||{}),e=>toast(ERR[e.code]||e.message,'err'));(k?G:L).push(u);return u},
+/* kitchen bell helpers */
+ring=()=>{try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();
+  [0,.4].forEach(dt=>{const t=ACX.currentTime+dt;[[880,.6],[1760,.35],[2640,.15]].forEach(([f,g])=>{const o=ACX.createOscillator(),v=ACX.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(v);v.connect(ACX.destination);o.start(t);o.stop(t+1.3)})})}catch{}},
+startBell=()=>{if(!BT){ring();BT=setInterval(ring,3000)}},
+stopBell=()=>{if(BT){clearInterval(BT);BT=null}},
+clr=all=>{stopBell();L.forEach(u=>u());L=[];if(all){G.forEach(u=>u());G=[]}},
+/* No orderByChild: the database is read as-is and the newest `q` entries are kept in the browser, so no .indexOn rule is needed */
+sub=(p,cb,k,q)=>{const u=onValue(ref(db,p),s=>{let v=s.val()||{};if(q){v=Object.fromEntries(Object.entries(v).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-q))}cb(v)},e=>toast(ERR[e.code]||e.message,'err'));(k?G:L).push(u);return u},
 ico=d=>`<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="${d}"/></svg>`,
 st=h=>Date.now()>h.expires?['Expired','er']:h.plan==='trial'?['Trial','wa']:['Active','ok'],
 pr=m=>+m.disc>0?+m.disc:+m.price,
@@ -80,7 +97,7 @@ rtext=(a,k)=>{const t=T0(),h=S.hotel||{},o=['Dear Boss,','Namaste. Please find t
  const lo=k==='y'?t-DAY:k==='t'?t:t-6*DAY,hi=k==='y'?t:t+DAY,tp=top(a,lo,hi,5);
  if(tp.length){o.push('*Top items*');tp.forEach(([n,r],i)=>o.push(`${i+1}. ${n} - ${r.q} pcs (${Rs(r.v)})`));o.push('')}
  o.push('Thank you.','Respectfully,',S.name||S.role,'Sent from Himal POS');return o.join('\n')},
-loadOrders=async()=>(await get(query(ref(db,'orders/'+S.hid),orderByChild('ts'),limitToLast(1000)))).val()||{},
+loadOrders=async()=>(await get(ref(db,'orders/'+S.hid))).val()||{},
 beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},350)}catch{}},
 beepChk=n=>{if(S.pc!==undefined&&n>S.pc)beep();S.pc=n},
 waBtns=()=>`<div class=card style="margin:12px 0"><div class=row><div><b>Send report to owner's WhatsApp</b><div class=mu style="font-size:12px">${S.hotel?.wa?'Number: +'+esc(waNum(S.hotel.wa)):'Owner WhatsApp number not set (Settings)'}</div></div><span class=row><button class="btn sm wab" data-act=wa data-k=t>Today</button><button class="btn sm wab" data-act=wa data-k=y>Yesterday</button><button class="btn sm wab" data-act=wa data-k=w>7 Days</button><button class="btn sm wab" data-act=wa data-k=a>Full report</button></span></div></div><div class=card style="margin:12px 0"><div class=row><div><b>Send PDF report to owner</b><div class=mu style="font-size:12px">Professional PDF with respectful "Dear Boss" message</div></div><span class=row><button class="btn sm" data-act=pdf data-k=t>Today PDF</button><button class="btn sm s" data-act=pdf data-k=y>Yesterday PDF</button><button class="btn sm s" data-act=pdf data-k=w>7 Days PDF</button></span></div></div>`;
@@ -88,6 +105,7 @@ waBtns=()=>`<div class=card style="margin:12px 0"><div class=row><div><b>Send re
 /* ---------- bill, photo links, QR helpers ---------- */
 const Rb=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),
 bn=(id,ts)=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+id.slice(-4).replace(/\W/g,'X').toUpperCase()},
+bAl=o=>Object.entries(o).filter(([,x])=>x.billRequested&&!x.pay&&x.status!=='cancelled').map(([,x])=>`<div class=alert>🔔 Table ${esc(x.table)} requests bill</div>`).join(''),
 imgU=u=>{u=String(u||'').trim();if(!u||/^data:image\//i.test(u))return u;
  const g=u.match(/google\.[a-z.]+\/imgres\?.*?imgurl=([^&]+)/i);if(g){try{u=decodeURIComponent(g[1])}catch{}}
  u='https://'+u.replace(/^(https?:)?\/\//i,'');
@@ -106,8 +124,11 @@ lnk=id=>qbase()+'?hotel='+S.hid+(id?'&table='+id+'&token='+S.t[id].token:''),
 qr=(id,txt)=>{const e=$('#qr-'+id);if(!e)return;e.innerHTML='';try{new QRCode(e,{text:txt,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch{e.style.cssText='font-size:11px;line-height:1.3;max-width:150px;word-break:break-all;color:#b91c1c';e.textContent='QR error: link too long'}};
 Object.assign(A,{bill(d){const o=(S.ord||{})[d.id];if(!o)return toast('Order not found','err');modal(billBox(o,d.id))},
  prt(d){const o=(S.ord||{})[d.id];if(!o)return;$('#pb').innerHTML=bill(o,d.id,S.hotel,S.name);setTimeout(()=>print(),80)},
- bpay:d=>run(async()=>{const pay={m:d.m,at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay});S.ord[d.id]={...S.ord[d.id],pay};A.bill(d);toast('Payment recorded');return 1}),
- op:d=>open(lnk(d.id==='menu'?0:d.id),'_blank')});
+ bpay:d=>run(async()=>{const pay={m:d.m,at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay,billRequested:null});S.ord[d.id]={...S.ord[d.id],pay,billRequested:null};A.bill(d);toast('Payment recorded');return 1}),
+ op:d=>open(lnk(d.id==='menu'?0:d.id),'_blank'),
+ /* Reports: view / print any order, paid or not */
+ rView(d){const o=(S.ro||{})[d.id];if(!o)return toast('Order not found','err');modal(bill(o,d.id,S.hotel,S.name)+`<div class=row><button class="btn s" data-act=cm>Close</button><button class=btn data-act=rPrt data-id=${d.id}>Print bill</button></div>`)},
+ rPrt(d){const o=(S.ro||{})[d.id];if(!o)return toast('Order not found','err');$('#pb').innerHTML=bill(o,d.id,S.hotel,S.name);setTimeout(()=>print(),80)}});
 document.documentElement.dataset.theme=localStorage.getItem('th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 
 /* ---------- auth & routing ---------- */
@@ -145,7 +166,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=F[e.target.dat
 document.addEventListener('input',e=>{if(e.target.id==='note')C.note=e.target.value;if(e.target.name==='img'&&$('#pv')){const u=imgU(e.target.value),p=$('#pv');if(u)p.src=u;else{p.removeAttribute('src');p.style.display='none';$('#pm').textContent=''}}});
 document.addEventListener('change',e=>{if(e.target.id==='ptb')C.tn=e.target.value;if(e.target.id==='rg'&&S.rd)S.rd()});
 Object.assign(A,{theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('th',t)},out:()=>signOut(auth),cm:()=>modal(),toLogin:()=>login(),toReg:()=>login(1),
- adv:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:NX[d.s]})),pay:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{pay:{m:d.m,at:Date.now()}})),
+ adv:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:NX[d.s]})),pay:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{pay:{m:d.m,at:Date.now()},billRequested:null})),
  cancel:d=>confirm('Cancel this order? It will not count in sales.')&&run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:'cancelled'})),
  cpt:d=>navigator.clipboard.writeText(d.t).then(()=>toast('Copied')),
  pwM:()=>modal(`<form data-f=mypw><h3>Change my password</h3><p class=mu style="margin-bottom:10px">Choose a new password for your own login.</p><label>New password (min 6)</label><input name=pw type=password required minlength=6 autocomplete=new-password><label>Confirm password</label><input name=pw2 type=password required minlength=6 autocomplete=new-password><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Change password</button></div></form>`),
@@ -157,7 +178,8 @@ F.mypw=d=>run(async()=>{if(d.pw!==d.pw2)throw Error('Passwords do not match');aw
 Object.assign(A,{
 payq(d){const o=(S.ord||{})[d.id];if(!o)return toast('Order not found','err');const h=S.hotel||{},u=imgU(h.payQr);
  modal(`<div style="text-align:center"><h3>Online payment</h3><div class=mu>${esc(h.name)} · Table ${esc(o.table)}</div><div style="font-size:30px;font-weight:800;margin:8px 0">${Rs(o.total)}</div>${u?`<div class=qb style="box-shadow:0 2px 14px #0002"><img src="${esc(u)}" alt="Payment QR" referrerpolicy=no-referrer style="width:min(260px,70vw);height:auto" onerror="this.replaceWith(document.createTextNode('QR image failed to load. Ask the owner to check the link in Settings.'))"></div>`:'<div class=card style="border-color:var(--er)">Payment QR not added yet. Owner: Settings > Online payment QR.</div>'}${h.payName?`<div style="margin-top:10px"><b>${esc(h.payName)}</b></div>`:''}<p class=mu style="margin:8px 0 14px;font-size:13px">Customer can scan with eSewa, Khalti, Fonepay or any banking app. Confirm only after the payment message arrives.</p></div><div class=row><button class="btn s" data-act=cm>Back</button><button class="btn g" data-act=payok data-id=${d.id}>Payment received</button></div>`)},
-payok:d=>run(async()=>{const pay={m:'Online',at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay});S.ord[d.id]={...S.ord[d.id],pay};A.bill(d);toast('Online payment recorded');return 1}),
+payok:d=>run(async()=>{const pay={m:'Online',at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay,billRequested:null});S.ord[d.id]={...S.ord[d.id],pay,billRequested:null};A.bill(d);toast('Online payment recorded');return 1}),
+reqBill:d=>run(async()=>{await update(ref(db,`orders/${S.hid}/${d.id}`),{billRequested:true});toast('Bill requested. Cashier notified.');return 1}),
 pdl(){const f=S.pf;if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=f.file.name;a.click()},
 async pshare(){const f=S.pf;if(!f)return;if(navigator.canShare&&navigator.canShare({files:[f.file]})){try{await navigator.share({files:[f.file],text:f.msg,title:f.file.name})}catch{}}else{A.pdl();toast('PDF downloaded. Attach it in WhatsApp.')}},
 pdf:q=>run(async()=>{const a=Object.values(await loadOrders()),h=S.hotel||{},r=pdfBuild(a,q.k),
@@ -271,18 +293,50 @@ F.set=d=>run(async()=>{await update(ref(db,'hotels/'+S.hid),{name:d.name.trim(),
 /* ---------- reports, categories, live status ---------- */
 onValue(ref(db,'.info/connected'),s=>{const e=$('#cn'),on=s.val();e.style.display='block';e.textContent=on?'● Live':'● Offline';e.style.color=on?'var(--ok)':'var(--er)'});
 function reports(){$('#pg').innerHTML='<div class=row><h2>Reports</h2><span class=row><select id=rg style="width:auto;margin:0"><option value=1>Today<option value=y>Yesterday<option value=7>Last 7 days<option value=30>Last 30 days</select><button class="btn s" data-act=csv>Export CSV</button></span></div>'+waBtns()+'<div id=ls></div>';
- const draw=()=>{const v=$('#rg').value,t=T0(),t0=v==='y'?t-DAY:t-(+v-1)*DAY,t1=v==='y'?t:t+DAY,a=Object.values(S.ro||{}).filter(x=>x.ts>=t0&&x.ts<t1).sort((x,y)=>y.ts-x.ts),s=sum(a,t0,t1),tp=top(a,t0,t1,10);S.rp=a;
- $('#ls').innerHTML=`<div class=grid>${[['Total sales (paid)',Rs(s.sales)],['Orders',s.n],['Cash',Rs(s.cash)],['Online',Rs(s.online)],['Unpaid',Rs(s.unpaid)]].map(([k,x])=>`<div class="card stat"><small class=mu>${k}</small><b>${x}</b></div>`).join('')}</div>${tp.length?`<div class="card tw" style="margin-top:14px"><h3>Top selling items</h3><table><tr><th>Item<th>Qty<th>Amount</tr>${tp.map(([n,r])=>`<tr><td>${esc(n)}<td>${r.q}<td>${Rs(r.v)}`).join('')}</table></div>`:''}<div class="card tw" style="margin-top:14px"><table><tr><th>Date<th>Table<th>Items<th>Total<th>Payment<th>Status</tr>${a.map(x=>`<tr><td>${new Date(x.ts).toLocaleString()}<td>${esc(x.table)}<td>${(x.items||[]).map(i=>i.qty+' × '+esc(i.name)).join(', ')}<td>${Rs(x.total)}<td>${x.pay?x.pay.m:'Unpaid'}<td>${x.status}`).join('')}</table></div>`};
+ const draw=()=>{const v=$('#rg').value,t=T0(),t0=v==='y'?t-DAY:t-(+v-1)*DAY,t1=v==='y'?t:t+DAY,ae=Object.entries(S.ro||{}).filter(([,x])=>x.ts>=t0&&x.ts<t1).sort((x,y)=>y[1].ts-x[1].ts),a=ae.map(([,x])=>x),s=sum(a,t0,t1),tp=top(a,t0,t1,10);S.rp=a;
+ $('#ls').innerHTML=`<div class=grid>${[['Total sales (paid)',Rs(s.sales)],['Orders',s.n],['Cash',Rs(s.cash)],['Online',Rs(s.online)],['Unpaid',Rs(s.unpaid)]].map(([k,x])=>`<div class="card stat"><small class=mu>${k}</small><b>${x}</b></div>`).join('')}</div>${tp.length?`<div class="card tw" style="margin-top:14px"><h3>Top selling items</h3><table><tr><th>Item<th>Qty<th>Amount</tr>${tp.map(([n,r])=>`<tr><td>${esc(n)}<td>${r.q}<td>${Rs(r.v)}`).join('')}</table></div>`:''}<div class="card tw" style="margin-top:14px"><table><tr><th>Date<th>Table<th>Items<th>Total<th>Payment<th>Status<th>Bill</tr>${ae.map(([id,x])=>`<tr><td>${new Date(x.ts).toLocaleString()}<td>${esc(x.table)}<td>${(x.items||[]).map(i=>i.qty+' × '+esc(i.name)).join(', ')}<td>${Rs(x.total)}<td>${x.pay?x.pay.m:'Unpaid'}<td>${x.status}<td><span class=row style="justify-content:flex-start;flex-wrap:nowrap"><button class="btn sm s" data-act=rView data-id=${id}>View Bill</button><button class="btn sm" data-act=rPrt data-id=${id}>Print Bill</button></span>`).join('')}</table></div>`};
  S.rd=draw;sub('orders/'+S.hid,o=>{S.ro=o;draw()},0,1000)}
 A.csv=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},rows=[['Date','Table','Items','Subtotal','VAT','Service','Total','Payment','Status'],...(S.rp||[]).map(x=>[new Date(x.ts).toLocaleString(),x.table,(x.items||[]).map(i=>i.qty+'x '+i.name).join('; '),x.sub,x.vat,x.svc,x.total,x.pay?x.pay.m:'Unpaid',x.status])],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='himal-report.csv';a.click()};
 F.cat=(d,f)=>run(async()=>{await set(push(ref(db,'categories/'+S.hid)),{name:d.name.trim()});f.reset();return 1});
 Object.assign(A,{cDel:d=>confirm('Delete this category? Items keep their current category name.')&&run(()=>remove(ref(db,`categories/${S.hid}/${d.id}`))),eye(d,t){const i=t.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide'}});
 
-/* ---------- orders, kitchen ---------- */
-function orders(){$('#pg').innerHTML='<h2>Orders</h2><div id=ls class=col style="margin-top:12px"></div>';const mg=['owner','manager'].includes(S.role);
- sub('orders/'+S.hid,o=>{S.ord=o;beepChk(Object.values(o).filter(x=>x.status==='pending').length);$('#ls').innerHTML=Object.entries(o).sort((a,b)=>b[1].ts-a[1].ts).map(([id,x])=>`<div class=card><div class=row><b>Table ${esc(x.table)} · ${Rs(x.total)}</b><span class="bd ${x.status==='served'?'ok':x.status==='pending'?'wa':x.status==='cancelled'?'er':''}">${x.status}</span></div><div class=mu style="margin:6px 0">${(x.items||[]).map(i=>i.qty+' × '+esc(i.name)).join(', ')}${x.note?'<br>Note: '+esc(x.note):''}</div><div class=row><small class=mu>${new Date(x.ts).toLocaleTimeString()} · ${x.pay?'Paid ('+x.pay.m+')':'Unpaid'}</small><span><button class="btn sm s" data-act=bill data-id=${id}>Bill</button> ${NX[x.status]?`<button class="btn sm" data-act=adv data-id=${id} data-s=${x.status}>${NL[x.status]}</button> `:''}${x.pay||x.status==='cancelled'?'':`<button class="btn sm g" data-act=pay data-id=${id} data-m=Cash>Cash</button> <button class="btn sm s" data-act=payq data-id=${id}>Online</button> `}${mg&&!x.pay&&x.status!=='cancelled'&&x.status!=='served'?`<button class="btn sm d" data-act=cancel data-id=${id}>Cancel</button>`:''}</span></div></div>`).join('')||'<p class=mu>No orders yet.</p>'},0,200)}
+/* ---------- orders: table grid (cashier / owner / manager / waiter) ---------- */
+const activeOf=t=>Object.entries(S.ord||{}).filter(([,x])=>x.table===t&&!x.pay&&x.status!=='cancelled');
+function tCard(n,list){const wt=S.role==='waiter',bill=list.some(([,x])=>x.billRequested),total=list.reduce((s,[,x])=>s+tot(x),0),
+ first=list.length?list.reduce((m,[,x])=>SS.indexOf(x.status)<SS.indexOf(m)?x.status:m,list[0][1].status):'',
+ cls=first==='pending'?'wa':first==='served'?'ok':'',items=list.reduce((s,[,x])=>s+(x.items||[]).reduce((a,i)=>a+(+i.qty||0),0),0),e=esc(n);
+ return `<div class="tc ${bill?'billreq':''} ${list.length?'':'free'}">
+ <div class=row><b class=tn>${bill?'<span class=rdot></span>':''}Table ${e}</b>${bill?'<span class="bd er blink">Bill Requested</span>':list.length?`<span class="bd ${cls}">${first}</span>`:'<span class="bd ok">Available</span>'}</div>
+ ${list.length?`<div class=tt>${Rs(total)}</div><div class=mu>${list.length} open order(s) · ${items} item(s)</div>`:'<div class=mu>Empty · ready for guests</div>'}
+ <div class=row style="margin-top:auto;padding-top:8px"><button class="btn sm s" data-act=tView data-t="${e}">View</button>${list.length&&!wt?`<button class="btn sm g" data-act=tView data-t="${e}">Pay</button>`:''}${list.length&&wt?(bill?'<button class="btn sm s" disabled>Bill requested</button>':`<button class="btn sm" data-act=tReq data-t="${e}">Request Bill</button>`):''}</div></div>`}
+function orders(){$('#pg').innerHTML='<h2>Orders</h2><div id=ls style="margin-top:12px"></div>';
+ const draw=()=>{const o=S.ord||{},G={};
+  Object.values(S.tbl||{}).forEach(x=>{G[x.name]=G[x.name]||[]});
+  Object.entries(o).filter(([,x])=>!x.pay&&x.status!=='cancelled').forEach(([id,x])=>{(G[x.table]=G[x.table]||[]).push([id,x])});
+  $('#ls').innerHTML=(S.role==='waiter'?'':bAl(o))+`<div class=tgrid>${Object.keys(G).map(n=>tCard(n,G[n])).join('')||'<p class=mu>No tables yet. Add tables in Tables & QR.</p>'}</div>`};
+ sub('tables/'+S.hid,t=>{S.tbl=t;draw()});
+ sub('orders/'+S.hid,o=>{S.ord=o;beepChk(Object.values(o).filter(x=>x.status==='pending').length);draw()},0,200)}
+Object.assign(A,{
+ tView(d){const list=activeOf(d.t),wt=S.role==='waiter',mg=['owner','manager'].includes(S.role);
+  if(!list.length)return toast('No open orders for this table','err');
+  const total=list.reduce((s,[,x])=>s+tot(x),0);
+  const rows=list.flatMap(([,x])=>(x.items||[]).map(i=>`<tr><td class=n>${esc(i.name)}<td>${i.qty}<td>${Rb(i.price)}<td>${Rb(i.price*i.qty)}</tr>`)).join('');
+  const ords=list.map(([id,x])=>`<div class=row style="margin:6px 0"><small class=mu>${new Date(x.ts).toLocaleTimeString()} · <span class="bd ${x.status==='served'?'ok':x.status==='pending'?'wa':''}">${x.status}</span></small><span>${NX[x.status]?`<button class="btn sm" data-act=adv data-id=${id} data-s=${x.status}>${NL[x.status]}</button> `:''}${mg&&x.status!=='served'?`<button class="btn sm d" data-act=cancel data-id=${id}>Cancel</button>`:''}</span></div>`).join('');
+  modal(`<h3>Table ${esc(d.t)} · ${Rs(total)}</h3><div class=tw><table><tr><th class=n>Item<th>Qty<th>Rate<th>Amount</tr>${rows}</table></div><div class=row style="margin:8px 0"><b>Total</b><b>${Rs(total)}</b></div>${ords}${wt?'':`<div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button><span class=row><button class="btn g" data-act=tPay data-t="${esc(d.t)}" data-m=Cash>Cash</button><button class="btn" data-act=tQr data-t="${esc(d.t)}">Online</button></span></div>`}${wt?'<div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button></div>':''}`)},
+ /* Online: show owner's payment QR, then "Payment Received" marks it paid */
+ tQr(d){const list=activeOf(d.t);if(!list.length)return toast('No open orders for this table','err');
+  const total=list.reduce((s,[,x])=>s+tot(x),0),h=S.hotel||{},u=imgU(h.payQr);
+  modal(`<div style="text-align:center"><h3>Online payment</h3><div class=mu>${esc(h.name)} · Table ${esc(d.t)}</div><div style="font-size:30px;font-weight:800;margin:8px 0">${Rs(total)}</div>${u?`<div class=qb style="box-shadow:0 2px 14px #0002"><img src="${esc(u)}" alt="Payment QR" referrerpolicy=no-referrer style="width:min(260px,70vw);height:auto" onerror="this.replaceWith(document.createTextNode('QR image failed to load. Ask the owner to check the link in Settings.'))"></div>`:'<div class=card style="border-color:var(--er)">Payment QR not added yet. Owner: Settings > Online payment QR.</div>'}${h.payName?`<div style="margin-top:10px"><b>${esc(h.payName)}</b></div>`:''}<p class=mu style="margin:8px 0 14px;font-size:13px">Customer can scan with eSewa, Khalti, Fonepay or any banking app. Press Payment Received only after the payment message arrives.</p></div><div class=row><button class="btn s" data-act=cm>Back</button><button class="btn g" data-act=tPay data-t="${esc(d.t)}" data-m=Online>Payment Received</button></div>`)},
+ tPay(d){const list=activeOf(d.t);if(!list.length)return;
+  run(async()=>{const pay={m:d.m,at:Date.now()},up={};list.forEach(([id])=>{const b=`orders/${S.hid}/${id}/`;up[b+'pay']=pay;up[b+'billRequested']=null;up[b+'status']='served'});
+   await update(ref(db),up);modal();toast(`Table ${d.t} paid (${d.m}). Table is free.`);return 1})},
+ tReq(d){const list=activeOf(d.t);if(!list.length)return;
+  run(async()=>{const up={};list.forEach(([id])=>{up[`orders/${S.hid}/${id}/billRequested`]=true});await update(ref(db),up);toast('Bill requested for Table '+d.t);return 1})}});
+
+/* ---------- kitchen: bell repeats every 3s until pending orders are accepted ---------- */
 function kitchen(){$('#pg').innerHTML='<h2>Kitchen Display</h2><div id=ls class=kds style="margin-top:12px"></div>';
- sub('orders/'+S.hid,o=>{beepChk(Object.values(o).filter(x=>x.status==='pending').length);$('#ls').innerHTML=['pending','accepted','preparing','ready'].map(c=>`<div class=col><b>${c.toUpperCase()}</b>${Object.entries(o).filter(([,x])=>x.status===c).sort((a,b)=>a[1].ts-b[1].ts).map(([id,x])=>`<div class=card><b>Table ${esc(x.table)}</b><div style="margin:6px 0">${(x.items||[]).map(i=>`<div>${i.qty} × ${esc(i.name)}</div>`).join('')}${x.note?`<small class=mu>Note: ${esc(x.note)}</small>`:''}</div>${c!=='ready'?`<button class="btn sm" data-act=adv data-id=${id} data-s=${c}>${NL[c]}</button>`:''}</div>`).join('')}</div>`).join('')},0,150)}
+ sub('orders/'+S.hid,o=>{const pend=Object.values(o).filter(x=>x.status==='pending').length;pend?startBell():stopBell();
+  $('#ls').innerHTML=['pending','accepted','preparing','ready'].map(c=>`<div class=col><b>${c.toUpperCase()}</b>${Object.entries(o).filter(([,x])=>x.status===c).sort((a,b)=>a[1].ts-b[1].ts).map(([id,x])=>`<div class=card><b>Table ${esc(x.table)}</b><div style="margin:6px 0">${(x.items||[]).map(i=>`<div>${i.qty} × ${esc(i.name)}</div>`).join('')}${x.note?`<small class=mu>Note: ${esc(x.note)}</small>`:''}</div>${c!=='ready'?`<button class="btn sm" data-act=adv data-id=${id} data-s=${c}>${NL[c]}</button>`:''}</div>`).join('')}</div>`).join('')},0,150)}
 
 /* ---------- menu + cart (customers & POS) ---------- */
 function pos(){C={hid:S.hid,h:S.hotel,cart:{},menu:{},tables:{},u:S.uid,tn:'Counter',note:''};$('#pg').innerHTML='<h2>POS</h2><div class=row style="align-items:start;margin-top:12px"><div id=mn class=col style="flex:2;min-width:280px"></div><div id=ct style="flex:1;min-width:260px"></div></div>';
@@ -303,7 +357,15 @@ function cRender(){const h=C.h||{},its=Object.entries(C.menu).filter(([,m])=>m.a
 Object.assign(A,{inc(d){C.cart[d.id]=(C.cart[d.id]||0)+1;cRender()},dec(d){if(--C.cart[d.id]<=0)delete C.cart[d.id];cRender()},
  dismiss(){localStorage.removeItem('o_'+C.hid);C.oid=null;$('#trk').innerHTML=''},
  place:()=>run(async()=>{const its=Object.entries(C.cart).filter(([id])=>C.menu[id]&&C.menu[id].avail!==false).map(([id,q])=>({id,name:C.menu[id].name,price:pr(C.menu[id]),qty:q}));if(!its.length)throw Error('Cart is empty');
- const h=C.h,sb=its.reduce((s,i)=>s+i.price*i.qty,0),vat=Math.round(sb*(h.vat||0))/100,svc=Math.round(sb*(h.svc||0))/100,r=push(ref(db,'orders/'+C.hid));
- const ob={uid:C.u,table:C.tn,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:(C.note||'').trim(),ts:Date.now()};await set(r,ob);
- C.cart={};C.note='';if(!C.tables){C.oid=r.key;localStorage.setItem('o_'+C.hid,r.key);track()}cRender();toast('Order placed!');if(C.tables){S.ord={...S.ord,[r.key]:ob};A.bill({id:r.key})}return 1})});
+ const h=C.h,sb=its.reduce((s,i)=>s+i.price*i.qty,0),vat=Math.round(sb*(h.vat||0))/100,svc=Math.round(sb*(h.svc||0))/100;
+ /* TABLE MERGE: if this table already has an active (unpaid, not served, not cancelled) order, add to it */
+ const all=C.tn&&C.tn!=='Counter'?(await get(ref(db,'orders/'+C.hid))).val()||{}:{},
+ ex=Object.entries(all).filter(([,x])=>x.table===C.tn&&!x.pay&&x.status!=='cancelled'&&x.status!=='served').sort((a,b)=>b[1].ts-a[1].ts)[0];
+ let k,mo;
+ if(ex){const[id,x]=ex,items=[...(x.items||[]),...its],isb=items.reduce((s,i)=>s+i.price*i.qty,0),iv=Math.round(isb*(h.vat||0))/100,is=Math.round(isb*(h.svc||0))/100,
+  note=[x.note,(C.note||'').trim()].filter(Boolean).join(' | '),tt=isb+iv+is;
+  k=id;mo={...x,items,sub:isb,vat:iv,svc:is,total:tt,status:'pending',note};
+  await update(ref(db,`orders/${C.hid}/${k}`),{items,sub:isb,vat:iv,svc:is,total:tt,status:'pending',note})}
+ else{const r=push(ref(db,'orders/'+C.hid));k=r.key;mo={uid:C.u,table:C.tn,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:(C.note||'').trim(),ts:Date.now()};await set(r,mo)}
+ C.cart={};C.note='';if(!C.tables){C.oid=k;localStorage.setItem('o_'+C.hid,k);track()}cRender();toast(ex?'Items added to table order':'Order placed!');if(C.tables){S.ord={...S.ord,[k]:mo};A.bill({id:k})}return 1})});
 </script></body></html>
