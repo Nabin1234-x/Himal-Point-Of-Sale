@@ -52,8 +52,7 @@ const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomai
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb),storage=getStorage(fb);
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
 let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
@@ -383,6 +382,27 @@ const roomStatusColor=st=>st==='available'?'#16a34a':st==='occupied'?'#d97706':s
 const nightsBetween=(a,b)=>{if(!a||!b)return 0;const d=(new Date(b)-new Date(a))/DAY;return d>0?Math.ceil(d):0};
 const todayISO=()=>new Date().toISOString().slice(0,10);
 
+/* Compress an image File to a JPEG Base64 data URL (max 800px, quality 0.7) — replaces Firebase Storage upload */
+const fileToBase64=(file,max=800,q=.7)=>new Promise((res,rej)=>{
+ const r=new FileReader();
+ r.onerror=()=>rej(Error('Could not read the image file'));
+ r.onload=()=>{
+  const img=new Image();
+  img.onerror=()=>rej(Error('Invalid image file'));
+  img.onload=()=>{
+   let w=img.width,h=img.height;
+   if(w>max||h>max){const s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h); // white background for transparent PNGs
+   ctx.drawImage(img,0,0,w,h);
+   res(c.toDataURL('image/jpeg',q));
+  };
+  img.src=r.result;
+ };
+ r.readAsDataURL(file);
+});
+
 /* ---------- HOTEL: Rooms Page ---------- */
 function rooms(){const h=S.hotel||{};
  $('#pg').innerHTML=`<div class=row><h2>Rooms</h2><button class=btn data-act=rAdd>Add room</button></div><div id=rs class=grid style="margin:12px 0"></div><div id=ls class=tgrid style="margin-top:8px"></div>`;
@@ -422,7 +442,7 @@ Object.assign(A,{
   <div class=g2><div><label>ID type *</label><select name=idType><option>Citizenship<option>Passport<option>Driving License<option>Voter ID</select></div><div><label>ID number *</label><input name=idNumber required></div></div>
   <label>ID photo (max 2MB, camera or file)</label><input type=file name=idPhoto accept="image/*" capture="environment">
   <label>Notes</label><textarea name=notes rows=2></textarea>
-  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn g>Check In</button></div></form>`)},
+  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class="btn g">Check In</button></div></form>`)},
  roomView(d){const rm=S.rooms[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking data not loaded, try again','err');
   const n=nightsBetween(bk.checkIn,bk.checkOut),roomTotal=+bk.roomTotal||n*bk.rate,
    foodTotal=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0),extrasTotal=(bk.extras||[]).reduce((s,e)=>s+(+e.amount||0),0),grand=roomTotal+foodTotal+extrasTotal;
@@ -492,9 +512,11 @@ F.room=(d,f)=>run(async()=>{const id=d.id||push(ref(db,`hotels/${S.hid}/rooms`))
 F.checkin=d=>run(async()=>{const room=(S.rooms||{})[d.roomId];if(!room||room.status!=='available')throw Error('Room is not available');
  const n=nightsBetween(d.checkIn,d.checkOut);if(n<1)throw Error('Check-out must be after check-in');
  let idPhotoUrl='';
- if(d.idPhoto&&d.idPhoto.size>0){const file=d.idPhoto;if(file.size>2*1024*1024)throw Error('ID photo must be under 2MB');
-  const path=`ids/${S.hid}/${Date.now()}_${file.name.replace(/[^\w.-]+/g,'_')}`;
-  const snap=await uploadBytes(storageRef(storage,path),file);idPhotoUrl=await getDownloadURL(snap.ref)}
+ if(d.idPhoto&&d.idPhoto.size>0){const file=d.idPhoto;
+  if(file.size>10*1024*1024)throw Error('ID photo must be under 10MB');
+  if(!/^image\//.test(file.type))throw Error('Please choose an image file');
+  try{idPhotoUrl=await fileToBase64(file,800,.7)}
+  catch(e){throw Error('Could not process the photo: '+e.message)}}
  const bookingId=push(ref(db,`hotels/${S.hid}/bookings`)).key;
  const bk={roomId:d.roomId,roomNumber:room.number,guestName:d.guestName.trim(),guestPhone:d.guestPhone.trim(),adults:+d.adults||1,children:+d.children||0,
   checkIn:d.checkIn,checkOut:d.checkOut,actualCheckOut:null,idType:d.idType,idNumber:d.idNumber.trim(),idPhotoUrl,rate:+room.rate,nights:n,
