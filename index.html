@@ -52,7 +52,8 @@ const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomai
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb),storage=getStorage(fb);
 const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
 let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
@@ -75,9 +76,10 @@ ico=d=>`<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColo
 st=h=>Date.now()>h.expires?['Expired','er']:h.plan==='trial'?['Trial','wa']:['Active','ok'],
 pr=m=>+m.disc>0?+m.disc:+m.price,
 plans=s=>({m:{n:'Monthly',d:30,p:s.plans?.m??1100},h:{n:'6 Months',d:180,p:s.plans?.h??5500},y:{n:'Yearly',d:365,p:s.plans?.y??10000}}),
-IC={reports:'M18 20V10M12 20V4M6 20v-6',dash:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',orders:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',pos:'M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6',menu:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',tables:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',staff:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',billing:'M1 4h22v16H1zM1 10h22',settings:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',kitchen:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 2-11z',admin:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',theme:'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',key:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3'},
-LB={reports:'Reports',dash:'Dashboard',orders:'Orders',pos:'POS',menu:'Menu',tables:'Tables & QR',staff:'Staff',billing:'Billing',settings:'Settings',kitchen:'Kitchen',admin:'Admin'},
-ACC={owner:['dash','orders','pos','menu','tables','staff','reports','billing','settings'],manager:['dash','orders','pos','menu','tables','staff','reports'],cashier:['orders','pos'],waiter:['orders','pos'],chef:['kitchen'],admin:['admin']},
+IC={reports:'M18 20V10M12 20V4M6 20v-6',dash:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',orders:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',pos:'M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6',menu:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',tables:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',staff:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',billing:'M1 4h22v16H1zM1 10h22',settings:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',kitchen:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 2-11z',admin:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',theme:'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',key:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',
+rooms:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-4h6v4',bookings:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',roomMenu:'M12 3v18M3 12h18M7 7l10 10M17 7L7 17',housekeeping:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10'},
+LB={reports:'Reports',dash:'Dashboard',orders:'Orders',pos:'POS',menu:'Menu',tables:'Tables & QR',staff:'Staff',billing:'Billing',settings:'Settings',kitchen:'Kitchen',admin:'Admin',rooms:'Rooms',bookings:'Bookings',roomMenu:'Room Menu'},
+ACC={owner:['dash','rooms','bookings','orders','pos','menu','roomMenu','tables','staff','reports','billing','settings'],manager:['dash','rooms','bookings','orders','pos','menu','roomMenu','tables','staff','reports'],cashier:['rooms','bookings','orders','pos'],waiter:['orders','pos'],chef:['kitchen'],admin:['admin']},
 NX={pending:'accepted',accepted:'preparing',preparing:'ready',ready:'served'},NL={pending:'Accept',accepted:'Start cooking',preparing:'Mark ready',ready:'Mark served'},SS=['pending','accepted','preparing','ready','served'];
 const A={},F={};
 
@@ -158,7 +160,7 @@ F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Er
 /* ---------- shell ---------- */
 function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):ACC[S.role];if(!tabs.includes(S.page))S.page=tabs[0];
  $('#app').innerHTML=`<div class=shell><aside class=side><div style="padding:6px 12px 12px"><b style="font-size:17px">Himal POS</b><div class=mu style="font-size:12px">${esc(S.hotel?.name||'Company Admin')} · ${S.role}</div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main id=pg></main></div>`;go()}
-const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin},lockMsg=()=>$('#pg').innerHTML='<div class=card><h2>Subscription expired</h2><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
+const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h2>Subscription expired</h2><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
 function go(){clr();S.pc=undefined;document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===S.page));(S.locked&&S.role!=='owner'?lockMsg:PG[S.page])()}
 document.addEventListener('click',e=>{if(e.target.id==='md')return modal();const t=e.target.closest('[data-act],[data-go]');if(!t)return;if(t.tagName==='A'&&!t.getAttribute('target'))e.preventDefault();
  if(t.dataset.go){S.page=t.dataset.go;return go()}const f=A[t.dataset.act];f&&f(t.dataset,t)});
@@ -353,7 +355,7 @@ function track(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid
 function cRender(){const h=C.h||{},its=Object.entries(C.menu).filter(([,m])=>m.avail!==false),cats=[...new Set(its.map(([,m])=>m.cat||'Menu'))],ln=Object.entries(C.cart).filter(([id])=>C.menu[id]&&C.menu[id].avail!==false),
  sb=ln.reduce((s,[id,q])=>s+pr(C.menu[id])*q,0),vt=Math.round(sb*(h.vat||0))/100,sv=Math.round(sb*(h.svc||0))/100,closed=Date.now()>h.expires;
  $('#mn').innerHTML=closed?'<div class=card>Ordering is currently unavailable.</div>':cats.map(c=>`<h3>${esc(c)}</h3><div class=mg>${its.filter(([,m])=>(m.cat||'Menu')===c).map(([id,m])=>mcard(m,C.view?'':`<div class=ct>${C.cart[id]?`<span class=row><button class="btn sm s" data-act=dec data-id=${id}>−</button><b>${C.cart[id]}</b><button class="btn sm" data-act=inc data-id=${id}>+</button></span>`:`<button class="btn sm" style="width:100%" data-act=inc data-id=${id}>Add</button>`}</div>`)).join('')}</div>`).join('')||'<p class=mu>No items available right now.</p>';
- $('#ct').innerHTML=C.view?'<p class=mu style="text-align:center">To place an order, scan the QR code on your table.</p>':`<div class="card col"><h3>Your order</h3>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(C.menu[id].name)}</span><b>${Rs(pr(C.menu[id])*q)}</b></div>`).join('')||'<p class=mu>Cart is empty</p>'}${C.tables?`<label>Table</label><select id=ptb>${['Counter',...Object.values(C.tables).map(t=>t.name)].map(n=>`<option ${n===C.tn?'selected':''}>${esc(n)}`).join('')}</select>`:''}<div class=row><span class=mu>Subtotal</span><span>${Rs(sb)}</span></div><div class=row><span class=mu>VAT (${h.vat||0}%)</span><span>${Rs(vt)}</span></div><div class=row><span class=mu>Service (${h.svc||0}%)</span><span>${Rs(sv)}</span></div><div class=row><b>Total</b><b>${Rs(sb+vt+sv)}</b></div><label>Special instructions</label><textarea id=note rows=2>${esc(C.note)}</textarea><button class=btn data-act=place ${sb&&!closed?'':'disabled'}>Place order</button></div>`}
+ $('#ct').innerHTML=C.view?'<p class=mu style="text-align:center">To place an order, scan the QR code on your table.</p>':`<div class="card col"><h3>Your order</h3>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(C.menu[id].name)}</span><b>${Rs(pr(C.menu[id])*q)}</b></div>`).join('')||'<p class=mu>Cart is empty</p>'}${C.tables?`<label>Table</label><select id=ptb>${['Counter',...Object.values(C.tables).map(t=>t.name)].map(n=>`<option ${n===C.tn?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<div class=row><span class=mu>Subtotal</span><span>${Rs(sb)}</span></div><div class=row><span class=mu>VAT (${h.vat||0}%)</span><span>${Rs(vt)}</span></div><div class=row><span class=mu>Service (${h.svc||0}%)</span><span>${Rs(sv)}</span></div><div class=row><b>Total</b><b>${Rs(sb+vt+sv)}</b></div><label>Special instructions</label><textarea id=note rows=2>${esc(C.note)}</textarea><button class=btn data-act=place ${sb&&!closed?'':'disabled'}>Place order</button></div>`}
 Object.assign(A,{inc(d){C.cart[d.id]=(C.cart[d.id]||0)+1;cRender()},dec(d){if(--C.cart[d.id]<=0)delete C.cart[d.id];cRender()},
  dismiss(){localStorage.removeItem('o_'+C.hid);C.oid=null;$('#trk').innerHTML=''},
  place:()=>run(async()=>{const its=Object.entries(C.cart).filter(([id])=>C.menu[id]&&C.menu[id].avail!==false).map(([id,q])=>({id,name:C.menu[id].name,price:pr(C.menu[id]),qty:q}));if(!its.length)throw Error('Cart is empty');
@@ -368,4 +370,273 @@ Object.assign(A,{inc(d){C.cart[d.id]=(C.cart[d.id]||0)+1;cRender()},dec(d){if(--
   await update(ref(db,`orders/${C.hid}/${k}`),{items,sub:isb,vat:iv,svc:is,total:tt,status:'pending',note})}
  else{const r=push(ref(db,'orders/'+C.hid));k=r.key;mo={uid:C.u,table:C.tn,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:(C.note||'').trim(),ts:Date.now()};await set(r,mo)}
  C.cart={};C.note='';if(!C.tables){C.oid=k;localStorage.setItem('o_'+C.hid,k);track()}cRender();toast(ex?'Items added to table order':'Order placed!');if(C.tables){S.ord={...S.ord,[k]:mo};A.bill({id:k})}return 1})});
+
+/* ============================================================
+   HOTEL MANAGEMENT FEATURES (ADDED)
+   ============================================================ */
+
+/* ---------- HOTEL: helper functions ---------- */
+const H_S=L=>L; // placeholder for any future helpers
+const roomStats=rooms=>{const R=Object.values(rooms||{});return{t:R.length,a:R.filter(r=>r.status==='available').length,o:R.filter(r=>r.status==='occupied').length,c:R.filter(r=>r.status==='cleaning').length,m:R.filter(r=>r.status==='maintenance').length}};
+const roomStatusBd=st=>st==='available'?'ok':st==='occupied'?'wa':st==='cleaning'?'er':'';
+const roomStatusColor=st=>st==='available'?'#16a34a':st==='occupied'?'#d97706':st==='cleaning'?'#dc2626':'#64748b';
+const nightsBetween=(a,b)=>{if(!a||!b)return 0;const d=(new Date(b)-new Date(a))/DAY;return d>0?Math.ceil(d):0};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- HOTEL: Rooms Page ---------- */
+function rooms(){const h=S.hotel||{};
+ $('#pg').innerHTML=`<div class=row><h2>Rooms</h2><button class=btn data-act=rAdd>Add room</button></div><div id=rs class=grid style="margin:12px 0"></div><div id=ls class=tgrid style="margin-top:8px"></div>`;
+ sub('hotels/'+S.hid+'/rooms',r=>{S.rooms=r;const s=roomStats(r);
+  $('#rs').innerHTML=[['Total',s.t],['Available',s.a],['Occupied',s.o],['Cleaning',s.c],['Maintenance',s.m]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
+  $('#ls').innerHTML=Object.entries(r).map(([id,rm])=>{
+   const bd=roomStatusBd(rm.status),col=roomStatusColor(rm.status),chk=rm.status==='available'?'Check In':rm.status==='occupied'?'Room View':rm.status==='cleaning'?'Mark Clean':'';
+   return `<div class="tc" style="border-color:${col}">
+   <div class=row><b class=tn>Room ${esc(rm.number)}</b><span class="bd ${bd}">${rm.status}</span></div>
+   <div><b>${esc(rm.type)}</b> · ${esc(rm.floor||'')}</div>
+   <div class=mu>${esc(rm.capacity)} guests · ${Rs(rm.rate)}/night</div>
+   ${rm.amenities?`<div class=mu style="font-size:12px">${esc(rm.amenities)}</div>`:''}
+   <div class=row style="margin-top:auto;padding-top:8px">
+    <button class="btn sm s" data-act=rEdit data-id="${id}">Edit</button>
+    <button class="btn sm d" data-act=rDel data-id="${id}">Del</button>
+    ${chk?`<button class="btn sm ${rm.status==='available'?'g':rm.status==='cleaning'?'s':''}" data-act=${rm.status==='available'?'checkIn':rm.status==='occupied'?'roomView':'cleanDone'} data-id="${id}">${chk}</button>`:''}
+   </div></div>`}).join('')||'<p class=mu>No rooms yet. Click "Add room" to start.</p>'})}
+
+Object.assign(A,{
+ rAdd(){modal(`<form data-f=room><h3>Add Room</h3>
+  <div class=g2><div><label>Room number *</label><input name=number required></div><div><label>Type *</label><select name=type><option>Single<option>Double<option>Suite<option>Deluxe</select></div></div>
+  <div class=g2><div><label>Rate per night (Rs) *</label><input name=rate type=number min=0 required></div><div><label>Capacity *</label><input name=capacity type=number min=1 value=2 required></div></div>
+  <div class=g2><div><label>Floor</label><input name=floor placeholder="e.g. 1st"></div><div><label>Amenities (comma separated)</label><input name=amenities placeholder="AC, TV, WiFi"></div></div>
+  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save Room</button></div></form>`)},
+ rEdit(d){const rm=S.rooms[d.id];if(!rm)return;modal(`<form data-f=room><h3>Edit Room ${esc(rm.number)}</h3><input type=hidden name=id value="${d.id}">
+  <div class=g2><div><label>Room number *</label><input name=number value="${esc(rm.number)}" required></div><div><label>Type *</label><select name=type>${['Single','Double','Suite','Deluxe'].map(t=>`<option ${t===rm.type?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <div class=g2><div><label>Rate per night (Rs) *</label><input name=rate type=number min=0 value="${rm.rate}" required></div><div><label>Capacity *</label><input name=capacity type=number min=1 value="${rm.capacity}" required></div></div>
+  <div class=g2><div><label>Floor</label><input name=floor value="${esc(rm.floor||'')}"></div><div><label>Amenities (comma separated)</label><input name=amenities value="${esc(rm.amenities||'')}"></div></div>
+  <div><label>Status</label><select name=status>${['available','occupied','cleaning','maintenance'].map(s=>`<option ${s===rm.status?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save Changes</button></div></form>`)},
+ rDel(d){if(!confirm('Delete this room? Bookings history will remain.'))return;run(async()=>{await remove(ref(db,`hotels/${S.hid}/rooms/${d.id}`));toast('Room deleted');return 1})},
+ checkIn(d){const rm=S.rooms[d.id];if(!rm||rm.status!=='available')return toast('Room is not available','err');modal(`<form data-f=checkin><h3>Check In · Room ${esc(rm.number)} (${esc(rm.type)})</h3>
+  <input type=hidden name=roomId value="${d.id}">
+  <div class=g2><div><label>Guest name *</label><input name=guestName required></div><div><label>Phone *</label><input name=guestPhone type=tel required></div></div>
+  <div class=g2><div><label>Adults *</label><input name=adults type=number min=1 value=1 required></div><div><label>Children</label><input name=children type=number min=0 value=0></div></div>
+  <div class=g2><div><label>Check-in date *</label><input name=checkIn type=date value="${todayISO()}" required></div><div><label>Check-out date *</label><input name=checkOut type=date value="${new Date(Date.now()+DAY).toISOString().slice(0,10)}" required></div></div>
+  <div class=g2><div><label>ID type *</label><select name=idType><option>Citizenship<option>Passport<option>Driving License<option>Voter ID</select></div><div><label>ID number *</label><input name=idNumber required></div></div>
+  <label>ID photo (max 2MB, camera or file)</label><input type=file name=idPhoto accept="image/*" capture="environment">
+  <label>Notes</label><textarea name=notes rows=2></textarea>
+  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn g>Check In</button></div></form>`)},
+ roomView(d){const rm=S.rooms[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking data not loaded, try again','err');
+  const n=nightsBetween(bk.checkIn,bk.checkOut),roomTotal=+bk.roomTotal||n*bk.rate,
+   foodTotal=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0),extrasTotal=(bk.extras||[]).reduce((s,e)=>s+(+e.amount||0),0),grand=roomTotal+foodTotal+extrasTotal;
+  modal(`<h3>Room ${esc(rm.number)} · ${esc(bk.guestName)}</h3>
+  <div class=mu>${esc(bk.guestPhone)} · ${bk.adults} adults${bk.children?' · '+bk.children+' children':''}</div>
+  <div class=mu>Check-in: ${esc(bk.checkIn)} · Check-out: ${esc(bk.checkOut)} · ${n} night(s)</div>
+  <div class=hr style="border-top:1px dashed var(--br);margin:10px 0"></div>
+  <div class=row><b>Room charges</b><b>${Rs(roomTotal)}</b></div>
+  <div class=mu style="font-size:12px">${n} × ${Rs(bk.rate)} = ${Rs(roomTotal)}</div>
+  <div class=row style="margin-top:6px"><b>Food orders</b><b>${Rs(foodTotal)}</b></div>
+  ${(bk.foodOrders||[]).map(o=>`<div class=mu style="font-size:12px">${esc(o.table)} · ${Rs(o.total)}</div>`).join('')}
+  <div class=row style="margin-top:6px"><b>Extras</b><b>${Rs(extrasTotal)}</b></div>
+  ${(bk.extras||[]).map(e=>`<div class=mu style="font-size:12px">${esc(e.name)} · ${Rs(e.amount)}</div>`).join('')}
+  <div class=hr style="border-top:2px solid var(--tx);margin:10px 0"></div>
+  <div class=row style="font-size:18px"><b>Grand Total</b><b>${Rs(grand)}</b></div>
+  ${bk.notes?`<div class=mu style="margin-top:8px">Notes: ${esc(bk.notes)}</div>`:''}
+  <div class=row style="margin-top:14px">
+   <button class="btn s" data-act=cm>Close</button>
+   <span class=row>
+    <button class="btn sm" data-act=roomOrder data-id="${rm.currentBookingId}">+ Food Order</button>
+    <button class="btn sm s" data-act=roomExtra data-id="${rm.currentBookingId}">+ Extra</button>
+    <button class="btn sm s" data-act=idView data-id="${rm.currentBookingId}">View ID</button>
+    <button class="btn sm g" data-act=checkOut data-id="${d.id}">Check Out</button>
+   </span></div>`)},
+ roomOrder(d){const bkId=d.id,bk=(S.bk||{})[bkId];if(!bk)return toast('Booking not found','err');
+  // open a POS-like view scoped to room
+  modal(`<div id=roomOrderApp style="min-height:200px"></div>`);
+  const rm=(S.rooms||{})[bk.roomId],app=$('#roomOrderApp');if(!app)return;
+  app.innerHTML=`<h3>Room Service · Room ${esc(rm?.number||'')}</h3><div id=romn class=col></div><div id=roct style="margin-top:10px"></div>`;
+  const cart={},loadMenu=async()=>{let m=(await get(ref(db,`hotels/${S.hid}/roomMenus`))).val()||{};if(!Object.keys(m).length)m=(await get(ref(db,`menus/${S.hid}`))).val()||{};return m};
+  const render=async()=>{const menu=await loadMenu(),ln=Object.entries(cart).filter(([id])=>menu[id]),sb=ln.reduce((s,[id,q])=>s+pr(menu[id])*q,0);
+   $('#romn').innerHTML=Object.entries(menu).filter(([,m])=>m.avail!==false).map(([id,m])=>mcard(m,`<div class=ct>${cart[id]?`<span class=row><button class="btn sm s" data-act=roDec data-id=${id}>−</button><b>${cart[id]}</b><button class="btn sm" data-act=roInc data-id=${id}>+</button></span>`:`<button class="btn sm" style="width:100%" data-act=roInc data-id=${id}>Add</button>`}</div>`)).join('')||'<p class=mu>No room menu items. Add items in Room Menu.</p>';
+   $('#roct').innerHTML=`<div class="card"><h4>Room order cart</h4>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(menu[id].name)}</span><b>${Rs(pr(menu[id])*q)}</b></div>`).join('')||'<p class=mu>Empty</p>'}<div class=row style="margin-top:6px"><b>Total</b><b>${Rs(sb)}</b></div><div class=row style="margin-top:10px"><button class="btn s" data-act=cm>Close</button><button class=btn data-act=roPlace ${sb?'':'disabled'}>Place Room Order</button></div></div>`;
+   A.roInc=d=>{cart[d.id]=(cart[d.id]||0)+1;render()};A.roDec=d=>{if(--cart[d.id]<=0)delete cart[d.id];render()};
+   A.roPlace=()=>run(async()=>{const menu=await loadMenu(),its=Object.entries(cart).filter(([id])=>menu[id]).map(([id,q])=>({id,name:menu[id].name,price:pr(menu[id]),qty:q}));if(!its.length)throw Error('Cart empty');
+    const h=S.hotel||{},sb=its.reduce((s,i)=>s+i.price*i.qty,0),vat=Math.round(sb*(h.vat||0))/100,svc=Math.round(sb*(h.svc||0))/100;
+    const oid=push(ref(db,`orders/${S.hid}`)).key,o={uid:S.uid,table:'Room '+rm.number,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:'',ts:Date.now(),type:'room-service',roomId:bk.roomId,bookingId:bkId,roomNumber:rm.number};
+    await set(ref(db,`orders/${S.hid}/${oid}`),o);
+    const fo=[...(bk.foodOrders||[]),{orderId:oid,table:'Room '+rm.number,total:sb+vat+svc,ts:Date.now()}];
+    await update(ref(db,`hotels/${S.hid}/bookings/${bkId}`),{foodOrders:fo});
+    modal();toast('Room service order placed!');return 1})};
+  render()},
+ roomExtra(d){const bkId=d.id,bk=(S.bk||{})[bkId];if(!bk)return;modal(`<form data-f=extra><h3>Add Extra Charge</h3><input type=hidden name=bookingId value="${bkId}"><label>Extra name *</label><input name=name placeholder="e.g. Laundry, Minibar" required><label>Amount (Rs) *</label><input name=amount type=number min=1 required><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Add Extra</button></div></form>`)},
+ idView(d){const bk=(S.bk||{})[d.id];if(!bk)return toast('Booking not found','err');modal(`<h3>ID Verification</h3><div><b>Guest:</b> ${esc(bk.guestName)}</div><div><b>ID Type:</b> ${esc(bk.idType)}</div><div><b>ID Number:</b> ${esc(bk.idNumber)}</div>${bk.idPhotoUrl?`<div style="margin-top:12px"><img src="${esc(bk.idPhotoUrl)}" style="max-width:100%;border-radius:12px;border:1px solid var(--br)" referrerpolicy=no-referrer></div><div class=row style="margin-top:8px"><a class="btn sm s" href="${esc(bk.idPhotoUrl)}" target=_blank download>Download ID Photo</a></div>`:'<p class=mu>No ID photo uploaded</p>'}<div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button></div>`)},
+ checkOut(d){const rm=S.rooms[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking not loaded','err');
+  const n=nightsBetween(bk.checkIn,bk.checkOut),roomTotal=+bk.roomTotal||n*bk.rate,
+   foodTotal=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0),extrasTotal=(bk.extras||[]).reduce((s,e)=>s+(+e.amount||0),0),grand=roomTotal+foodTotal+extrasTotal;
+  modal(`<form data-f=checkout><h3>Check Out · Room ${esc(rm.number)}</h3><input type=hidden name=bookingId value="${rm.currentBookingId}">
+  <div class=row><span>Room total (${n} nights)</span><b>${Rs(roomTotal)}</b></div>
+  <div class=row><span>Food orders</span><b>${Rs(foodTotal)}</b></div>
+  <div class=row><span>Extras</span><b>${Rs(extrasTotal)}</b></div>
+  <div class=hr style="border-top:1px dashed var(--br);margin:8px 0"></div>
+  <div class=row style="font-size:18px"><b>Grand Total</b><b>${Rs(grand)}</b></div>
+  <label>Discount (Rs)</label><input name=discount type=number min=0 value=0>
+  <label>Payment method</label><select name=pay><option>Cash<option>Online<option>Credit</option></select>
+  <label>Notes</label><textarea name=notes rows=2></textarea>
+  <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class="btn g">Complete Check Out</button></div></form>`)},
+ cleanDone(d){const rm=S.rooms[d.id];if(!rm)return;run(async()=>{await update(ref(db,`hotels/${S.hid}/rooms/${d.id}`),{status:'available'});await set(ref(db,`hotels/${S.hid}/housekeeping/${d.id}`),{lastCleaned:Date.now(),cleanedBy:S.name||S.role,notes:''});toast('Room marked clean');return 1})}
+});
+
+/* ---------- HOTEL: form handlers ---------- */
+F.room=(d,f)=>run(async()=>{const id=d.id||push(ref(db,`hotels/${S.hid}/rooms`)).key;
+ const qrToken=S.rooms?.[id]?.qrToken||Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
+ const room={number:d.number.trim(),type:d.type,rate:+d.rate,capacity:+d.capacity,floor:(d.floor||'').trim(),amenities:(d.amenities||'').trim(),status:d.status||'available',qrToken,currentBookingId:S.rooms?.[id]?.currentBookingId||null};
+ await set(ref(db,`hotels/${S.hid}/rooms/${id}`),room);modal();toast(d.id?'Room updated':'Room added');return 1});
+
+F.checkin=d=>run(async()=>{const room=(S.rooms||{})[d.roomId];if(!room||room.status!=='available')throw Error('Room is not available');
+ const n=nightsBetween(d.checkIn,d.checkOut);if(n<1)throw Error('Check-out must be after check-in');
+ let idPhotoUrl='';
+ if(d.idPhoto&&d.idPhoto.size>0){const file=d.idPhoto;if(file.size>2*1024*1024)throw Error('ID photo must be under 2MB');
+  const path=`ids/${S.hid}/${Date.now()}_${file.name.replace(/[^\w.-]+/g,'_')}`;
+  const snap=await uploadBytes(storageRef(storage,path),file);idPhotoUrl=await getDownloadURL(snap.ref)}
+ const bookingId=push(ref(db,`hotels/${S.hid}/bookings`)).key;
+ const bk={roomId:d.roomId,roomNumber:room.number,guestName:d.guestName.trim(),guestPhone:d.guestPhone.trim(),adults:+d.adults||1,children:+d.children||0,
+  checkIn:d.checkIn,checkOut:d.checkOut,actualCheckOut:null,idType:d.idType,idNumber:d.idNumber.trim(),idPhotoUrl,rate:+room.rate,nights:n,
+  roomTotal:n*room.rate,foodOrders:[],extras:[],status:'checked-in',finalTotal:null,discount:0,pay:null,notes:(d.notes||'').trim(),
+  checkedInBy:S.uid,checkedInByName:S.name||S.role,checkedOutBy:null,checkedOutByName:null,ts:Date.now()};
+ await set(ref(db,`hotels/${S.hid}/bookings/${bookingId}`),bk);
+ await update(ref(db,`hotels/${S.hid}/rooms/${d.roomId}`),{status:'occupied',currentBookingId:bookingId});
+ modal();toast('Guest checked in successfully');return 1});
+
+F.checkout=d=>run(async()=>{const bk=(S.bk||{})[d.bookingId];if(!bk)throw Error('Booking not found');const room=(S.rooms||{})[bk.roomId];if(!room)throw Error('Room not found');
+ const disc=+d.discount||0,roomTotal=+bk.roomTotal||nightsBetween(bk.checkIn,bk.checkOut)*bk.rate,
+  foodTotal=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0),extrasTotal=(bk.extras||[]).reduce((s,e)=>s+(+e.amount||0),0),
+  grand=roomTotal+foodTotal+extrasTotal,disc2=Math.min(disc,grand),finalTotal=grand-disc2;
+ const upd={actualCheckOut:new Date().toISOString(),finalTotal,discount:disc2,pay:{m:d.pay,at:Date.now()},notes:(bk.notes||'')+(d.notes?' | '+d.notes:''),
+  status:'checked-out',checkedOutBy:S.uid,checkedOutByName:S.name||S.role};
+ await update(ref(db,`hotels/${S.hid}/bookings/${d.bookingId}`),upd);
+ await update(ref(db,`hotels/${S.hid}/rooms/${bk.roomId}`),{status:'cleaning',currentBookingId:null});
+ const updated={...bk,...upd};
+ modal();
+ // generate hotel bill
+ const h=S.hotel||{},billHtml=hotelBill(updated,d.bookingId,h,S.name);
+ $('#pb').innerHTML=billHtml;setTimeout(()=>print(),100);
+ toast('Check-out complete. Bill printed.');return 1});
+
+F.extra=d=>run(async()=>{const bk=(S.bk||{})[d.bookingId];if(!bk)throw Error('Booking not found');
+ const ex={name:d.name.trim(),amount:+d.amount||0,ts:Date.now()};
+ await update(ref(db,`hotels/${S.hid}/bookings/${d.bookingId}/extras`),[...(bk.extras||[]),ex]);
+ modal();toast('Extra added');return 1});
+
+/* ---------- HOTEL: hotelBill function ---------- */
+function hotelBill(bk,id,h,who){h=h||{};const room=Object.values(S.rooms||{}).find(r=>r.number===bk.roomNumber)||{};
+ const n=bk.nights||nightsBetween(bk.checkIn,bk.checkOut),roomTotal=+bk.roomTotal||n*bk.rate,
+  foodOrders=bk.foodOrders||[],extras=bk.extras||[],
+  foodTotal=foodOrders.reduce((s,o)=>s+(+o.total||0),0),extrasTotal=extras.reduce((s,e)=>s+(+e.amount||0),0),
+  grand=roomTotal+foodTotal+extrasTotal,final=+bk.finalTotal||grand,disc=+bk.discount||0,
+  kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><span>${b}</span></div>`;
+ return`<div class=rc><div class=c><b class=rn>${esc(h.name||'Hotel')}</b>${h.address?`<div>${esc(h.address)}</div>`:''}${h.phone?`<div>Tel: ${esc(h.phone)}</div>`:''}${h.pan?`<div>PAN/VAT No: ${esc(h.pan)}</div>`:''}</div><div class=hr></div><div class="c t">HOTEL BILL</div>${kv('Bill No: <b>'+bn(id,bk.ts||Date.now())+'</b>',new Date(bk.ts||Date.now()).toLocaleDateString('en-GB'))}${kv('Room: <b>'+esc(bk.roomNumber)+'</b> ('+esc(room.type||bk.roomType||'Room')+')','')}<div class=hr></div><div><b>Guest:</b> ${esc(bk.guestName)}</div><div>Phone: ${esc(bk.guestPhone)}</div><div>ID: ${esc(bk.idType)} · ${esc(bk.idNumber)}</div><div>Check-in: ${esc(bk.checkIn)}</div><div>Check-out: ${esc(bk.checkOut)}</div>${bk.actualCheckOut?`<div>Actual: ${new Date(bk.actualCheckOut).toLocaleString('en-GB')}</div>`:''}<div>Nights: ${n}</div><div class=hr></div><table><tr><th class=n>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr><tr><td class=n>Room charges</td><td>${n}</td><td>${Rb(bk.rate)}</td><td>${Rb(roomTotal)}</td></tr>${foodOrders.map(o=>`<tr><td class=n>${esc(o.table)}</td><td>1</td><td>${Rb(o.total)}</td><td>${Rb(o.total)}</td></tr>`).join('')}${extras.map(e=>`<tr><td class=n>${esc(e.name)}</td><td>1</td><td>${Rb(e.amount)}</td><td>${Rb(e.amount)}</td></tr>`).join('')}</table><div class=hr></div>${disc?kv('Discount',Rb(disc)):''}${kv('GRAND TOTAL','Rs. '+Rb(final),'gt')}${kv('Payment',bk.pay?`<b>PAID · ${esc(String(bk.pay.m).toUpperCase())}</b>`:'<b>UNPAID</b>')}${bk.notes?`<div class=hr></div><div>Note: ${esc(bk.notes)}</div>`:''}<div class=hr></div><div class=ft>Thank you for staying with us!<br>Powered by Himal POS</div></div>`}
+
+/* ---------- HOTEL: Bookings Page ---------- */
+function bookings(){const h=S.hotel||{};
+ $('#pg').innerHTML=`<div class=row><h2>Bookings</h2><div class=row><select id=bf style="width:auto;margin:0"><option>All<option>Checked-in<option>Checked-out<option>Cancelled</select><button class="btn s" data-act=bCsv>Export CSV</button></div></div><div class="card tw" style="margin-top:12px"><table id=ls></table></div>`;
+ sub('hotels/'+S.hid+'/bookings',b=>{S.bk=b;
+  const f=$('#bf')?.value||'All',list=Object.entries(b).filter(([,x])=>f==='All'||x.status===f).sort((a,b)=>b[1].ts-a[1].ts);
+  $('#ls').innerHTML='<tr><th>Date<th>Room<th>Guest<th>Phone<th>Check-in<th>Check-out<th>Total<th>Status<th>Actions</tr>'+list.map(([id,x])=>`<tr>
+   <td>${new Date(x.ts).toLocaleDateString()}<td>${esc(x.roomNumber||'')}<td>${esc(x.guestName)}<td>${esc(x.guestPhone)}<td>${esc(x.checkIn)}<td>${esc(x.checkOut)}<td>${Rs(x.finalTotal||x.roomTotal||0)}<td><span class="bd ${x.status==='checked-in'?'wa':x.status==='checked-out'?'ok':'er'}">${x.status}</span><td><span class=row style="flex-wrap:nowrap"><button class="btn sm s" data-act=bView data-id="${id}">View</button><button class="btn sm s" data-act=bPrt data-id="${id}">Print</button><button class="btn sm s" data-act=idView data-id="${id}">ID</button></span></tr>`).join('')||'<tr><td colspan=9 class=mu>No bookings yet.'})}
+Object.assign(A,{
+ bView(d){const bk=(S.bk||{})[d.id];if(!bk)return;modal(`<h3>Booking · ${esc(bk.guestName)}</h3><div>Room: ${esc(bk.roomNumber)}</div><div>Phone: ${esc(bk.guestPhone)}</div><div>ID: ${esc(bk.idType)} ${esc(bk.idNumber)}</div><div>Check-in: ${esc(bk.checkIn)} · Check-out: ${esc(bk.checkOut)}</div><div>Nights: ${bk.nights||nightsBetween(bk.checkIn,bk.checkOut)}</div><div>Room Total: ${Rs(bk.roomTotal)}</div><div>Food: ${Rs((bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0))}</div><div>Extras: ${Rs((bk.extras||[]).reduce((s,e)=>s+(+e.amount||0),0))}</div><div>Final Total: ${Rs(bk.finalTotal||bk.roomTotal)}</div><div>Status: ${bk.status}</div><div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button><button class="btn sm s" data-act=idView data-id="${d.id}">View ID</button><button class="btn sm" data-act=bPrt data-id="${d.id}">Print Bill</button></div>`)},
+ bPrt(d){const bk=(S.bk||{})[d.id];if(!bk)return;$('#pb').innerHTML=hotelBill(bk,d.id,S.hotel,S.name);setTimeout(()=>print(),100)},
+ bCsv(){const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},rows=[['Date','Room','Guest','Phone','Check-in','Check-out','Total','Status'],...(Object.values(S.bk||{})).sort((a,b)=>b.ts-a.ts).map(x=>[new Date(x.ts).toLocaleString(),x.roomNumber,x.guestName,x.guestPhone,x.checkIn,x.checkOut,x.finalTotal||x.roomTotal,x.status])],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='bookings.csv';a.click()}
+});
+
+/* ---------- HOTEL: Room Menu Page ---------- */
+function roomMenu(){const h=S.hotel||{};
+ $('#pg').innerHTML='<div class=row><h2>Room Menu</h2><button class=btn data-act=rmAdd>Add item</button></div><div class=card style="margin:12px 0"><form class=row data-f=rmCat style="margin-bottom:8px"><input name=name placeholder="New category" required style="flex:1;margin:0"><button class="btn s">Add category</button></form><div id=cl class=row style="justify-content:flex-start"></div></div><div id=ls class=mg></div>';
+ sub('hotels/'+S.hid+'/roomCats',c=>{S.roomCats=c;$('#cl').innerHTML=Object.entries(c).map(([id,x])=>`<span class=bd style="font-size:12px;padding:4px 10px">${esc(x.name)} <a data-act=rmCatDel data-id=${id} style="cursor:pointer">×</a></span>`).join('')||'<small class=mu>No categories yet.</small>'});
+ sub('hotels/'+S.hid+'/roomMenus',m=>{S.rm=m;$('#ls').innerHTML=Object.entries(m).map(([id,x])=>mcard(x,`<div class=ct><span class="bd ${x.avail===false?'er':'ok'}">${x.avail===false?'Hidden':'Available'}</span><div class=row style="margin-top:8px"><button class="btn sm s" data-act=rmTog data-id=${id}>${x.avail===false?'Show':'Hide'}</button><button class="btn sm s" data-act=rmEdit data-id=${id}>Edit</button><button class="btn sm d" data-act=rmDel data-id=${id}>Delete</button></div></div>`)).join('')||'<p class=mu>No room menu items yet.</p>'})}
+Object.assign(A,{
+ rmAdd(){if(!Object.keys(S.roomCats||{}).length)return toast('Add a category first','err');modal(`<form data-f=roomItem><h3>Add Room Menu Item</h3><input type=hidden name=id value=""><label>Name</label><input name=name required><label>Category</label><select name=cat required>${Object.values(S.roomCats||{}).map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 required></div><div style=flex:1><label>Discount</label><input name=disc type=number min=0></div></div><label>Photo URL</label><input name=img placeholder="https://…"><label style="display:block"><input type=checkbox name=avail checked style="width:auto;margin-right:6px">Available</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
+ rmEdit(d){const x=S.rm[d.id];if(!x)return;modal(`<form data-f=roomItem><h3>Edit Item</h3><input type=hidden name=id value="${d.id}"><label>Name</label><input name=name value="${esc(x.name)}" required><label>Category</label><select name=cat>${Object.values(S.roomCats||{}).map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 value="${x.price}" required></div><div style=flex:1><label>Discount</label><input name=disc type=number min=0 value="${x.disc||''}"></div></div><label>Photo URL</label><input name=img value="${esc(x.img||'')}"><label style="display:block"><input type=checkbox name=avail ${x.avail!==false?'checked':''} style="width:auto;margin-right:6px">Available</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
+ rmDel:d=>confirm('Delete this room menu item?')&&run(()=>remove(ref(db,`hotels/${S.hid}/roomMenus/${d.id}`))),
+ rmTog:d=>run(()=>update(ref(db,`hotels/${S.hid}/roomMenus/${d.id}`),{avail:S.rm[d.id].avail===false})),
+ rmCatDel:d=>confirm('Delete category?')&&run(()=>remove(ref(db,`hotels/${S.hid}/roomCats/${d.id}`)))
+});
+F.rmCat=(d,f)=>run(async()=>{await set(push(ref(db,`hotels/${S.hid}/roomCats`)),{name:d.name.trim()});f.reset();return 1});
+F.roomItem=d=>run(async()=>{const id=d.id||push(ref(db,`hotels/${S.hid}/roomMenus`)).key;await set(ref(db,`hotels/${S.hid}/roomMenus/${id}`),{name:d.name.trim(),cat:d.cat.trim()||'General',price:+d.price,disc:+d.disc||0,img:imgU(d.img),avail:!!d.avail});modal();toast(d.id?'Item updated':'Item added');return 1});
+
+/* ---------- HOTEL: Room Service Customer View (QR) ---------- */
+async function roomCust(u,hid,roomId,token){
+ const [roomSnap,hotelSnap]=await Promise.all([get(ref(db,`hotels/${hid}/rooms/${roomId}`)),get(ref(db,'hotels/'+hid))]);
+ if(!roomSnap.exists()||roomSnap.val().qrToken!==token||!hotelSnap.exists())
+  return void($('#app').innerHTML='<div class=card style="max-width:360px;margin:60px auto"><h3>Room service unavailable</h3><p class=mu>This QR code is invalid or no longer active.</p></div>');
+ const room=roomSnap.val(),h=hotelSnap.val(),bookingId=room.currentBookingId;
+ C={hid,h,cart:{},menu:{},u:u.uid,roomId,roomNumber:room.number,bookingId:bookingId||null,view:false,note:'',oid:null,isRoomService:true};
+ $('#app').innerHTML=`<div style="max-width:720px;margin:auto;padding:16px"><div class=row style="margin-bottom:14px"><div><h2>${esc(h.name)}</h2><small class=mu>Room ${esc(room.number)} · Room Service</small></div><button class="btn sm s" data-act=theme>Theme</button></div><div id=trk></div><div id=mn class=col></div><div id=ct style="margin-top:14px"></div></div>`;
+ sub('hotels/'+hid,v=>{C.h=v;cRender()});
+ // load room menu, fallback to regular menu
+ const rmMenu=(await get(ref(db,`hotels/${hid}/roomMenus`))).val()||{};
+ const menu=Object.keys(rmMenu).length?rmMenu:(await get(ref(db,`menus/${hid}`))).val()||{};
+ C.menu=menu;cRender();
+ // override cart rendering for room service
+ const origCrender=cRender;cRender=function(){const h=C.h||{},its=Object.entries(C.menu).filter(([,m])=>m.avail!==false),cats=[...new Set(its.map(([,m])=>m.cat||'Menu'))],ln=Object.entries(C.cart).filter(([id])=>C.menu[id]&&C.menu[id].avail!==false),
+  sb=ln.reduce((s,[id,q])=>s+pr(C.menu[id])*q,0),vt=Math.round(sb*(h.vat||0))/100,sv=Math.round(sb*(h.svc||0))/100,closed=Date.now()>h.expires;
+  $('#mn').innerHTML=closed?'<div class=card>Ordering is currently unavailable.</div>':cats.map(c=>`<h3>${esc(c)}</h3><div class=mg>${its.filter(([,m])=>(m.cat||'Menu')===c).map(([id,m])=>mcard(m,C.view?'':`<div class=ct>${C.cart[id]?`<span class=row><button class="btn sm s" data-act=dec data-id=${id}>−</button><b>${C.cart[id]}</b><button class="btn sm" data-act=inc data-id=${id}>+</button></span>`:`<button class="btn sm" style="width:100%" data-act=inc data-id=${id}>Add</button>`}</div>`)).join('')}</div>`).join('')||'<p class=mu>No items available right now.</p>';
+  $('#ct').innerHTML=C.view?'<p class=mu style="text-align:center">Scan the QR code in your room to order.</p>':`<div class="card col"><h3>Your order · Room ${esc(C.roomNumber)}</h3>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(C.menu[id].name)}</span><b>${Rs(pr(C.menu[id])*q)}</b></div>`).join('')||'<p class=mu>Cart is empty</p>'}<div class=row><span class=mu>Subtotal</span><span>${Rs(sb)}</span></div><div class=row><span class=mu>VAT (${h.vat||0}%)</span><span>${Rs(vt)}</span></div><div class=row><span class=mu>Service (${h.svc||0}%)</span><span>${Rs(sv)}</span></div><div class=row><b>Total</b><b>${Rs(sb+vt+sv)}</b></div><label>Special instructions</label><textarea id=note rows=2>${esc(C.note)}</textarea><button class=btn data-act=roomPlaceOrder ${sb&&!closed?'':'disabled'}>Place Room Service Order</button></div>`};cRender();
+ // track previous orders by room
+ if(bookingId){const bk=(await get(ref(db,`hotels/${hid}/bookings/${bookingId}`))).val();
+  if(bk&&bk.foodOrders&&bk.foodOrders.length){const latest=bk.foodOrders[bk.foodOrders.length-1];C.oid=latest.orderId;track()}}
+ A.roomPlaceOrder=()=>run(async()=>{const its=Object.entries(C.cart).filter(([id])=>C.menu[id]&&C.menu[id].avail!==false).map(([id,q])=>({id,name:C.menu[id].name,price:pr(C.menu[id]),qty:q}));if(!its.length)throw Error('Cart is empty');
+  const h=C.h,sb=its.reduce((s,i)=>s+i.price*i.qty,0),vat=Math.round(sb*(h.vat||0))/100,svc=Math.round(sb*(h.svc||0))/100;
+  const oid=push(ref(db,`orders/${C.hid}`)).key,o={uid:C.u,table:'Room '+C.roomNumber,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:(C.note||'').trim(),ts:Date.now(),type:'room-service',roomId:C.roomId,bookingId:C.bookingId,roomNumber:C.roomNumber};
+  await set(ref(db,`orders/${C.hid}/${oid}`),o);
+  if(C.bookingId){const bk=(await get(ref(db,`hotels/${C.hid}/bookings/${C.bookingId}`))).val();
+   if(bk){const fo=[...(bk.foodOrders||[]),{orderId:oid,table:'Room '+C.roomNumber,total:sb+vat+svc,ts:Date.now()}];
+    await update(ref(db,`hotels/${C.hid}/bookings/${C.bookingId}`),{foodOrders:fo})}}
+  C.cart={};C.note='';C.oid=oid;cRender();track();toast('Room service order placed!');return 1});
+ A.roomTrackUpdate=()=>{};setTimeout(()=>{if(C.oid)track()},500);
+}
+
+/* ---------- HOTEL: Room service ordering (from room view modal) ---------- */
+// roInc, roDec, roPlace are defined dynamically inside roomOrder()
+
+/* ---------- HOTEL: Customer router update ---------- */
+// modify the cust function to check for room param
+const origCust=cust;
+window.cust=async function(u){const hotel=P.get('hotel'),room=P.get('room'),token=P.get('token'),table=P.get('table');
+ if(hotel&&room&&token){return roomCust(u,hotel,room,token)}
+ return origCust(u)};
+
+/* ---------- HOTEL: Room service customer view tracking override ---------- */
+const origTrack=track;
+track=function(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid}`,o=>{if(!C.oid||!o.status)return $('#trk').innerHTML='';
+ if(o.status==='cancelled')return $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order was cancelled</b><span class="bd er">cancelled</span></div></div>`;
+ const i=SS.indexOf(o.status);
+ $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order · ${Rs(o.total)}</b><span class="bd ok">${o.status}</span></div><div class=steps style="margin-top:12px">${SS.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div></div>`})};
+
+/* ---------- HOTEL: live bookings subscription for room views ---------- */
+// subscribe to bookings for the hotel so roomView and checkOut have access
+const origRoute=route;
+route=async function(u){await origRoute(u);
+ if(S.hid&&!S.bkSub){S.bkSub=onValue(ref(db,`hotels/${S.hid}/bookings`),s=>{S.bk=s.val()||{}},e=>console.warn('bookings sub error',e))}}
+
+// also ensure rooms sub is available for all pages that need it
+// rooms page subscribes; roomView uses S.rooms which is populated by rooms()
+
+// fix: populate S.rooms and S.bk on shell load for roles that need it
+const origShell=shell;
+shell=function(){origShell();
+ if(S.hid&&!S.roomsSub){S.roomsSub=onValue(ref(db,`hotels/${S.hid}/rooms`),s=>{S.rooms=s.val()||{}},e=>console.warn('rooms sub error',e))}
+ if(S.hid&&!S.bkSub){S.bkSub=onValue(ref(db,`hotels/${S.hid}/bookings`),s=>{S.bk=s.val()||{}},e=>console.warn('bookings sub error',e))}}
+
+// fix: roomOrder uses modal that replaces content; need to handle A functions defined dynamically
+// already done inside roomOrder()
+
+// fix: cRender overriding track conflict
+// resolved by using origTrack variable
+
+// fix: ensure hotelBill uses bk.roomType fallback
+// done via room.type||bk.roomType
+
+// add room menu category form handler
+F.rmCat=F.rmCat||((d,f)=>run(async()=>{await set(push(ref(db,`hotels/${S.hid}/roomCats`)),{name:d.name.trim()});f.reset();return 1}));
+
+// final export
+console.log('Himal POS loaded with hotel management features');
 </script></body></html>
