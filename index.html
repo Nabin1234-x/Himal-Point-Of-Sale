@@ -253,7 +253,7 @@ body:has(.ax) #cn{display:none!important}
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendEmailVerification}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
@@ -342,7 +342,7 @@ const idle=()=>{clearTimeout(IT);if(auth.currentUser&&!auth.currentUser.isAnonym
 let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<300&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false});
 onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
- if(u&&!u.isAnonymous)return run(()=>route(u));
+ if(u&&!u.isAnonymous){if(needsVerify(u))return verifyScreen(u);return run(()=>route(u))}
  if(u)return signOut(auth);
  login()});
 async function route(u){S={uid:u.uid};
@@ -357,13 +357,31 @@ function login(reg){modal();
  const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
  const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40h40a20 20 0 0 0-40 0z" fill="#fff"/><rect x="8" y="42" width="48" height="5" rx="2.5" fill="#f5d67a"/><path d="M26 19c0-3 2.5-5 6-5s6 2 6 5" fill="none" stroke="#f5d67a" stroke-width="3" stroke-linecap="round"/></svg>`;
  $('#app').innerHTML=`<div class=ax><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>Himal POS</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form><a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><p class=axfoot>© Himal POS</p></div>`}
-F.login=d=>run(async()=>{const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD;
- if(em===OWNER){if(await sha(d.pw)!==OH)throw Error('Invalid credentials');try{await signInWithEmailAndPassword(auth,em,d.pw)}catch{await createUserWithEmailAndPassword(auth,em,d.pw)}}
- else await signInWithEmailAndPassword(auth,em,d.pw)});
+
+const LK=()=>{try{return JSON.parse(localStorage.getItem('lk')||'{}')}catch{return{}}},
+setLK=(em,v)=>{const L=LK();if(v)L[em]=v;else delete L[em];localStorage.setItem('lk',JSON.stringify(L))},
+lockMin=n=>Math.min(60,5*2**Math.floor((n-5)/5));
+F.login=d=>run(async()=>{
+ const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD,r=LK()[em]||{n:0,until:0},wait=(r.until||0)-Date.now();
+ if(wait>0)throw Error('Too many wrong attempts. Try again in '+Math.ceil(wait/60000)+' min');
+ try{
+  if(em===OWNER){if(await sha(d.pw)!==OH)throw Error('Invalid credentials');try{await signInWithEmailAndPassword(auth,em,d.pw)}catch{await createUserWithEmailAndPassword(auth,em,d.pw)}}
+  else await signInWithEmailAndPassword(auth,em,d.pw);
+ }catch(e){
+  const bad=['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e.code)||e.message==='Invalid credentials';
+  if(!bad)throw e;
+  const n=(r.n||0)+1,locked=n>=5;
+  setLK(em,{n,until:locked?Date.now()+lockMin(n)*60000:0});
+  if(locked)throw Error('Too many wrong attempts. Locked for '+lockMin(n)+' min');
+  throw Error('Wrong password. '+(5-n)+' attempt(s) left before a time lock');
+ }
+ setLK(em,null);
+});
 F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Error('Reserved email');if(d.pw!==d.pw2)throw Error('Passwords do not match');REG=1;
  try{const{user}=await createUserWithEmailAndPassword(auth,em,d.pw),hid=push(ref(db,'hotels')).key,now=Date.now();
  await set(ref(db,'hotels/'+hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:(d.wa||d.phone).trim(),address:d.address.trim(),pan:(d.pan||'').trim(),ownerUid:user.uid,email:em,created:now,expires:now+7*DAY,plan:'trial',vat:13,svc:10,roomTax:0,roomSvcTax:0,appUrl:location.origin+location.pathname});
- await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});REG=0;await route(user)}finally{REG=0}});
+ await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});
+ await sendEmailVerification(user);REG=0;verifyScreen(user)}finally{REG=0}});
 
 function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):ACC[S.role];if(!tabs.includes(S.page))S.page=tabs[0];
  $('#app').innerHTML=`<div class=shell><aside class=side><div style="padding:6px 12px 12px"><b style="font-size:17px">Himal POS</b><div class=mu style="font-size:12px">${esc(S.hotel?.name||'Company Admin')} · ${S.role}</div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main id=pg></main></div>`;go()}
@@ -970,6 +988,14 @@ track=function(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid
  if(o.status==='cancelled')return $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order was cancelled</b><span class="bd er">cancelled</span></div></div>`;
  const i=SS.indexOf(o.status);
  $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order · ${Rs(o.total)}</b><span class="bd ok">${o.status}</span></div><div class=steps style="margin-top:12px">${SS.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div></div>`})};
+
+const needsVerify=u=>!u.emailVerified&&u.email!==OWNER&&!String(u.email||'').endsWith(SD);
+function verifyScreen(u){modal();
+ $('#app').innerHTML=`<div class=ax><div class=axc><h1 class=axh>Verify your email</h1><p class=axs>We sent a verification link to <b>${esc(u.email)}</b>. Open it, then press the button below. Check your spam folder too.</p><button class="btn axbtn" data-act=vCheck>I have verified, continue</button><button type=button class="btn s axbtn" data-act=vResend>Resend email</button><a href=# class=axlink data-act=vOut>Use a different account</a></div></div>`}
+Object.assign(A,{
+ vCheck:()=>run(async()=>{const u=auth.currentUser;if(!u)throw Error('Please sign in again');await u.reload();if(!u.emailVerified)throw Error('Not verified yet. Open the link in your email first.');toast('Email verified');await route(u);return 1}),
+ vResend:()=>run(async()=>{const u=auth.currentUser;if(!u)throw Error('Please sign in again');await sendEmailVerification(u);toast('Verification email sent again');return 1}),
+ vOut:()=>signOut(auth)});
 
 console.log('Himal POS loaded with hotel management features');
 </script></body></html>
