@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Himal Point Of Sale</title>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Himal Point Of Sale</title>
 <style>
 :root{--bg:#f6f7fb;--cd:#fff;--tx:#0f172a;--mu:#64748b;--br:#e2e8f0;--pr:#4f46e5;--ok:#16a34a;--er:#dc2626;--wa:#d97706}
 [data-theme=dark]{--bg:#0b1020;--cd:#151b2e;--tx:#e8ecf5;--mu:#94a3b8;--br:#26304a;--pr:#6366f1}
@@ -71,6 +71,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .lx-foot{background:#0b1224;color:#f5d67a;text-align:center;padding:14px 20px;font:13px Georgia,serif;letter-spacing:1px}
 .lx-foot small{display:block;color:#cbd5e1;font:11px Inter,system-ui,sans-serif;letter-spacing:.5px;margin-top:4px}
 
+.dg2{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .bars{display:flex;gap:8px;align-items:flex-end;height:160px;margin-top:10px}.bars>div{flex:1;text-align:center;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}
 .wab{background:#25d366;color:#fff}
 .alert{background:var(--er);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;animation:bl 1s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
@@ -109,6 +110,117 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
  #pb .lx-cols,#pb .lx-row,#pb .lx-totals,#pb .lx-sign,#pb .lx-foot{break-inside:avoid}
  #pb .lx-t tr{break-inside:avoid}
  @page{size:A4;margin:8mm}
+}
+
+/* ============================================================
+   RESPONSIVE: layout follows the device
+   Phone  = under 600px  (bottom-scroll menu, 2 columns, touch friendly)
+   Tablet = 600px to 1023px (narrow sidebar, 2-3 columns)
+   Laptop/Desktop = 1024px and up (full sidebar, wide grids)
+   ============================================================ */
+@media screen{
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ img,video{max-width:100%;height:auto}
+ .shell,.main{min-width:0}
+ .main{overflow-x:hidden}
+ .tw{-webkit-overflow-scrolling:touch}
+ .dg2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+
+ /* Laptop and desktop */
+ @media(min-width:1024px){
+  .main{padding:22px 24px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+ }
+ @media(min-width:1440px){
+  .side{width:240px;padding:18px}
+  .side a{padding:10px 14px;font-size:15px}
+  .main{padding:28px 34px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .tgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .stat b{font-size:28px}
+  .lx{max-width:900px}
+ }
+
+ /* Tablet */
+ @media(min-width:600px) and (max-width:1023px){
+  .side{width:180px;padding:12px}
+  .side a{padding:8px 10px;font-size:13px;gap:8px}
+  .main{padding:18px 16px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .tgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .mg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .stat b{font-size:20px}
+  .dg2{grid-template-columns:1fr}
+  .lx-brand{font-size:28px}
+  .rc{max-width:300px}
+  #md .card{width:min(560px,100%)}
+ }
+
+ /* Phone */
+ @media(max-width:599px){
+  body{font-size:13px}
+  .shell{flex-direction:column}
+  .side{position:sticky;top:0;z-index:40;width:100%;height:auto;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px;gap:6px;border-right:0;border-bottom:1px solid var(--br);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .side::-webkit-scrollbar{display:none}
+  .side>div:first-child{display:none}
+  .side>span{display:none}
+  .side a{flex:0 0 auto;padding:8px 12px;font-size:12px;border-radius:99px;gap:6px}
+  .side a svg{width:15px;height:15px}
+  .main{padding:12px 10px 90px}
+  h2{font-size:19px}
+  h3{font-size:15px}
+  .row{gap:6px}
+  .card{padding:12px;border-radius:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat b{font-size:17px;word-break:break-word}
+  .stat small{font-size:11px}
+  .dg2{grid-template-columns:1fr;gap:10px;margin-top:10px}
+  .tgrid{grid-template-columns:1fr;gap:10px}
+  .tc{min-height:0;padding:14px;border-radius:14px}
+  .tc .tn{font-size:16px}
+  .tc .tt{font-size:22px}
+  .mg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mb{padding:8px 9px 10px}
+  .kds{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr;gap:0}
+  .btn{padding:8px 12px;font-size:13px}
+  .btn.sm{padding:6px 9px;font-size:12px}
+  .bd{font-size:10px}
+  .bars{height:120px;gap:4px}
+  .bars>div{font-size:9px}
+  .rc{max-width:100%;padding:12px 10px}
+  .lx-cols,.lx-row{grid-template-columns:1fr}
+  .lx-row{gap:14px}
+  .lx-body{padding:18px 14px 22px}
+  .lx-head{padding:22px 14px 18px}
+  .lx-meta{padding:10px 14px;gap:6px 12px}
+  .lx-brand{font-size:22px;letter-spacing:3px}
+  .lx-title{font-size:15px;letter-spacing:4px}
+  .lx-t{font-size:12.5px}
+  .lx-t td,.lx-t th{padding:6px 4px}
+  .lx-sign{gap:12px}
+  .lx-sign div{width:auto;flex:1}
+  .lx-stamp{margin:6px auto 0}
+  .lx-totals{font-size:13px}
+  #md{padding:8px;align-items:end}
+  #md .card,#md .card.wide,#md .card:has(.lx){width:100%;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0}
+  #md .card:has(.lx){border-radius:0}
+  #toasts{left:10px;right:10px;bottom:10px}
+  .toast{max-width:none}
+  table{font-size:12px}
+  td,th{padding:6px}
+  .tw{margin:0 -4px;padding:0 4px}
+  .auth .brand{display:none}
+  .fm{padding:16px}
+  #cn{bottom:auto;top:8px;left:auto;right:10px}
+ }
+
+ /* Touch devices: bigger tap targets and no iOS zoom on inputs */
+ @media(pointer:coarse){
+  .btn{min-height:40px}
+  .side a{min-height:40px}
+  input,select,textarea{font-size:16px}
+ }
 }
 </style></head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
@@ -316,7 +428,7 @@ Object.assign(A,{plansM(){const s=S.d.set,p=plans(s);modal(`<form data-f=plans><
 F.plans=d=>run(async()=>{await set(ref(db,'settings'),{plans:{m:+d.m,h:+d.h,y:+d.y},pay:d.pay});modal();toast('Saved');return 1});
 
 /* ---------- restaurant owner / manager: dashboard ---------- */
-function dash(){const h=S.hotel;$('#pg').innerHTML=`<div class=row><h2>Dashboard</h2><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div>${h.plan==='trial'?`<div class=card style="margin:10px 0">Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=ls class=grid></div><div class=grid style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class=card><h3>Last 7 days sales</h3><div id=ch></div></div><div class=card><h3>Top items today</h3><div id=tp class=mu></div></div></div>`;
+function dash(){const h=S.hotel;$('#pg').innerHTML=`<div class=row><h2>Dashboard</h2><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div>${h.plan==='trial'?`<div class=card style="margin:10px 0">Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=ls class=grid></div><div class=dg2><div class=card><h3>Last 7 days sales</h3><div id=ch></div></div><div class=card><h3>Top items today</h3><div id=tp class=mu></div></div></div>`;
  const draw=()=>{if(!$('#ls'))return;const a=Object.values(S.ro||{}),t=T0(),td=sum(a,t,t+DAY),y=sum(a,t-DAY,t),w=sum(a,t-6*DAY,t+DAY),pend=Object.values(S.OO||{}).filter(x=>x.ts>=t&&x.status==='pending').length,ri=roomIncome(t,t+DAY);beepChk(pend);
   $('#ls').innerHTML=[["Today's sales",Mv(td.sales)],['Room income today',Mv(ri)],["Yesterday's sales",Mv(y.sales)],['Last 7 days sales',Mv(w.sales)],['Pending orders',pend],["Today's orders",td.n],['Cash today',Mv(td.cash)],['Online today',Mv(td.online)],['Unpaid today',Mv(td.unpaid)]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
   const days=[...Array(7)].map((_,i)=>{const s=t-(6-i)*DAY;return[fd(s),sum(a,s,s+DAY).sales]}),mx=Math.max(1,...days.map(x=>x[1]));
