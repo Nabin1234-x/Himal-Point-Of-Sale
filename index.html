@@ -10,7 +10,6 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-ms-touch-action:manipulation}
 body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);transition:background .2s;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
-/* text fields, bills and tables can still be selected and copied */
 input,textarea,select,.rc,.lx,.hb,pre,td,th,.tw{-webkit-user-select:text;user-select:text}
 h2,h3{margin-bottom:4px}.mu{color:var(--mu)}button,input,select,textarea{font:inherit;color:inherit}
 .card{background:var(--cd);border:1px solid var(--br);border-radius:14px;padding:16px;box-shadow:0 1px 3px #0001}
@@ -30,8 +29,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 #toasts{position:fixed;right:14px;bottom:14px;z-index:99;display:grid;gap:8px}.toast{background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;animation:up .25s;max-width:300px}.toast.err{background:var(--er);color:#fff}
 #ld{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:100}#ld.on{display:grid}#ld i{width:38px;height:38px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
-.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}.brand{background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:14px}.brand h1{font-size:34px;line-height:1.15}.brand p{opacity:.9;font-size:16px}.brand ul{list-style:none;padding:0;display:grid;gap:10px;margin-top:10px}.brand li:before{content:"✓  ";font-weight:700}.fm{display:grid;place-items:center;padding:24px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.pw{position:relative}.pw input{padding-right:70px}.pw button{position:absolute;right:6px;top:8px}
 #cn{position:fixed;left:12px;bottom:12px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--cd);border:1px solid var(--br);z-index:60;display:none}
 .mg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.mi{padding:0;overflow:hidden;display:flex;flex-direction:column}.mb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.mb .ct{margin-top:auto;padding-top:8px}
 .ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#e2e8f0,#cbd5e1)}[data-theme=dark] .ph{background:linear-gradient(135deg,#26304a,#1b2238)}.ph:before{content:"🍽️";opacity:.5}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -44,6 +41,42 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .posq svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
 .posq .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mu);font-size:18px;cursor:pointer;padding:4px 8px;width:auto}
 .nores{padding:18px;text-align:center;color:var(--mu);border:1px dashed var(--br);border-radius:12px}
+
+/* ---- New login / register page (centred, mobile friendly) ---- */
+.ax{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1200px 600px at 50% -10%,#4338ca55,transparent),radial-gradient(800px 500px at 110% 110%,#db277733,transparent),var(--bg)}
+.axc{width:100%;max-width:400px;background:var(--cd);border:1px solid var(--br);border-radius:24px;padding:30px 26px;box-shadow:0 20px 60px #0f172a1f;text-align:center}
+.axc.wide{max-width:520px}
+.axl{display:grid;place-items:center;margin:0 auto 14px;width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#4338ca,#7c3aed 55%,#db2777);box-shadow:0 10px 30px #4338ca55}
+.axl svg{width:44px;height:44px}
+.axh{font-size:24px;font-weight:800;letter-spacing:.3px;margin:0}
+.axs{color:var(--mu);font-size:14px;margin:6px 0 22px}
+.axf{text-align:left}
+.axf label{display:block;margin-top:12px}
+.axf input{height:48px;font-size:16px;margin:6px 0 0;border-radius:12px;padding:0 14px}
+.axpw{position:relative}
+.axpw input{padding-right:76px}
+.axshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;height:36px;padding:0 12px;border:0;border-radius:9px;background:var(--cd);color:var(--pr);font-weight:700;font-size:13px;width:auto;cursor:pointer}
+.axbtn{width:100%;height:50px;margin-top:20px;border-radius:14px;font-size:16px}
+.axlink{display:block;margin-top:18px;color:var(--pr);font-weight:700;text-decoration:none;font-size:14px}
+.axfoot{margin-top:14px;font-size:11px;color:var(--mu)}
+.axrow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.axrow{grid-template-columns:1fr}.axc{padding:24px 20px;border-radius:20px}}
+body:has(.ax) #cn{display:none!important}
+
+.dg2{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.bars{display:flex;gap:8px;align-items:flex-end;height:160px;margin-top:10px}.bars>div{flex:1;text-align:center;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}
+.wab{background:#25d366;color:#fff}
+.alert{background:var(--er);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;animation:bl 1s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tc{background:var(--cd);border:2px solid var(--br);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:180px;box-shadow:0 1px 3px #0001;transition:.2s}
+.tc.free{border-style:dashed;opacity:.85}
+.tc .tn{font-size:18px}
+.tc .tt{font-size:26px;font-weight:800}
+.tc.billreq{border-color:var(--er);animation:glow 1s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #dc262666}50%{box-shadow:0 0 18px 4px #dc262699}}
+.bd.blink{background:var(--er);color:#fff;animation:bl 1s ease-in-out infinite}
+.rdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--er);box-shadow:0 0 0 0 #dc2626;animation:pulse 1s ease-in-out infinite;margin-right:6px;vertical-align:middle}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #dc262699}70%{box-shadow:0 0 0 10px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
 
 /* ---- luxury hotel invoice (centred letterhead) ---- */
 .lx{max-width:840px;margin:0 auto;background:#fffdf8;color:#1c1917;font-family:Georgia,'Times New Roman',serif;border:1px solid #c9a646;box-shadow:0 14px 50px #0f172a59;position:relative;overflow:hidden;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -84,20 +117,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .lx-foot{background:#0b1224;color:#f5d67a;text-align:center;padding:14px 20px;font:13px Georgia,serif;letter-spacing:1px}
 .lx-foot small{display:block;color:#cbd5e1;font:11px Inter,system-ui,sans-serif;letter-spacing:.5px;margin-top:4px}
 
-.dg2{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.bars{display:flex;gap:8px;align-items:flex-end;height:160px;margin-top:10px}.bars>div{flex:1;text-align:center;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}
-.wab{background:#25d366;color:#fff}
-.alert{background:var(--er);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;animation:bl 1s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.tc{background:var(--cd);border:2px solid var(--br);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:180px;box-shadow:0 1px 3px #0001;transition:.2s}
-.tc.free{border-style:dashed;opacity:.85}
-.tc .tn{font-size:18px}
-.tc .tt{font-size:26px;font-weight:800}
-.tc.billreq{border-color:var(--er);animation:glow 1s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 #dc262666}50%{box-shadow:0 0 18px 4px #dc262699}}
-.bd.blink{background:var(--er);color:#fff;animation:bl 1s ease-in-out infinite}
-.rdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--er);box-shadow:0 0 0 0 #dc2626;animation:pulse 1s ease-in-out infinite;margin-right:6px;vertical-align:middle}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #dc262699}70%{box-shadow:0 0 0 10px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
 #pb{display:none}
 @media print{
  html,body{margin:0!important;padding:0!important;background:#fff!important}
@@ -127,6 +146,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 /* ============================================================
    RESPONSIVE: layout follows the device
    ============================================================ */
+.side{width:215px;background:var(--cd);border-right:1px solid var(--br);padding:14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:600;white-space:nowrap}
+.side a:hover{background:var(--bg)}.side a.on{background:var(--pr);color:#fff}
+.shell{display:flex;min-height:100vh}
 @media screen{
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  img,video{max-width:100%;height:auto}
@@ -134,7 +157,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
  .main{overflow-x:hidden}
  .tw{-webkit-overflow-scrolling:touch}
  .dg2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-
  @media(min-width:1024px){
   .main{padding:22px 24px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
@@ -214,7 +236,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
   table{font-size:12px}
   td,th{padding:6px}
   .tw{margin:0 -4px;padding:0 4px}
-  .auth .brand{display:none}
   .fm{padding:16px}
   #cn{bottom:auto;top:8px;left:auto;right:10px}
  }
@@ -316,7 +337,6 @@ document.documentElement.dataset.theme=localStorage.getItem('th')||(matchMedia('
 
 const idle=()=>{clearTimeout(IT);if(auth.currentUser&&!auth.currentUser.isAnonymous)IT=setTimeout(()=>{toast('Signed out due to inactivity');signOut(auth)},30*60*1000)};
 ['click','keydown','touchstart','mousemove'].forEach(e=>addEventListener(e,idle,{passive:true}));
-/* block pinch zoom and double-tap zoom (app-like feel) */
 ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
 let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<300&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false});
 onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
@@ -330,8 +350,12 @@ async function route(u){S={uid:u.uid};
  S.page=ACC[S.role][0];
  if(S.hid)sub('hotels/'+S.hid,h=>{S.hotel=h;const lk=Date.now()>h.expires;if(S.locked!==lk){S.locked=lk;shell()}},1);else shell();
  idle()}
-function login(reg){modal();const pw=(n,l,a)=>`<label>${l}</label><div class=pw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class="btn sm s" data-act=eye>Show</button></div>`;
-$('#app').innerHTML=`<div class=auth><section class=brand><h1>Himal Point Of Sale</h1><p>Run your whole restaurant from one real-time dashboard.</p><ul><li>Live kitchen display and order tracking</li><li>QR table menus that customers scan to order</li><li>Staff roles, billing and sales reports</li><li>Daily sales report to owner's WhatsApp</li><li>7-day free trial, no card needed</li></ul></section><section class=fm><form class=card style="width:min(440px,100%)" data-f=${reg?'reg':'login'}><h2>${reg?'Create your restaurant account':'Welcome back'}</h2><p class=mu style="margin-bottom:16px">${reg?'Start your 7-day free trial.':'Sign in with your email or staff ID.'}</p>${reg?`<div class=g2><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=g2><div><label>PAN / VAT number (optional)</label><input name=pan></div><div><label>Owner WhatsApp number (for reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=g2><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8 characters)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class=btn style="width:100%;margin-top:6px">${reg?'Start free trial':'Sign in'}</button><p style="text-align:center;margin-top:14px"><a href=# data-act=${reg?'toLogin':'toReg'} style="color:var(--pr);font-weight:600">${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></p></form></section></div>`}
+
+/* ---------- NEW LOGIN / REGISTER PAGE ---------- */
+function login(reg){modal();
+ const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
+ const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40h40a20 20 0 0 0-40 0z" fill="#fff"/><rect x="8" y="42" width="48" height="5" rx="2.5" fill="#f5d67a"/><path d="M26 19c0-3 2.5-5 6-5s6 2 6 5" fill="none" stroke="#f5d67a" stroke-width="3" stroke-linecap="round"/></svg>`;
+ $('#app').innerHTML=`<div class=ax><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>Himal POS</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form><a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><p class=axfoot>© Himal POS</p></div>`}
 F.login=d=>run(async()=>{const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD;
  if(em===OWNER){if(await sha(d.pw)!==OH)throw Error('Invalid credentials');try{await signInWithEmailAndPassword(auth,em,d.pw)}catch{await createUserWithEmailAndPassword(auth,em,d.pw)}}
  else await signInWithEmailAndPassword(auth,em,d.pw)});
@@ -517,7 +541,6 @@ function kitchen(){$('#pg').innerHTML='<h2>Kitchen Display</h2><div id=ls class=
  sub('orders/'+S.hid,o=>{const pend=Object.values(o).filter(x=>x.status==='pending').length;pend?startBell():stopBell();
   $('#ls').innerHTML=['pending','accepted','preparing','ready'].map(c=>`<div class=col><b>${c.toUpperCase()}</b>${Object.entries(o).filter(([,x])=>x.status===c).sort((a,b)=>a[1].ts-b[1].ts).map(([id,x])=>`<div class=card><b>${esc(x.table)}</b><div style="margin:6px 0">${(x.items||[]).map(i=>`<div>${i.qty} × ${esc(i.name)}</div>`).join('')}${x.note?`<small class=mu>Note: ${esc(x.note)}</small>`:''}</div>${c!=='ready'?`<button class="btn sm" data-act=adv data-id=${id} data-s=${c}>${NL[c]}</button>`:''}</div>`).join('')}</div>`).join('')},0,150)}
 
-/* ---------- POS: menu + cart with search ---------- */
 let POSQ='';
 function posFilter(v){POSQ=String(v||'').trim().toLowerCase();cRender(true)}
 function pos(){C={hid:S.hid,h:S.hotel,cart:{},menu:{},tables:{},u:S.uid,tn:'Counter',note:''};POSQ='';
@@ -542,7 +565,7 @@ function cRender(keepSearch){const h=C.h||{};
  sb=ln.reduce((s,[id,q])=>s+pr(C.menu[id])*q,0),vt=Math.round(sb*(h.vat||0))/100,sv=Math.round(sb*(h.svc||0))/100,closed=Date.now()>h.expires;
  const list=closed?'<div class=card>Ordering is currently unavailable.</div>':cats.map(c=>`<h3>${esc(c)}</h3><div class=mg>${its.filter(([,m])=>(m.cat||'Menu')===c).map(([id,m])=>mcard(m,C.view?'':`<div class=ct>${C.cart[id]?`<span class=row><button class="btn sm s" data-act=dec data-id=${id}>−</button><b>${C.cart[id]}</b><button class="btn sm" data-act=inc data-id=${id}>+</button></span>`:`<button class="btn sm" style="width:100%" data-act=inc data-id=${id}>Add</button>`}</div>`)).join('')}</div>`).join('');
  const empty=POSQ?`<div class=nores>"${esc(POSQ)}" ke item bhetiyena</div>`:'<p class=mu>No items available right now.</p>';
- if(keepSearch){const f=document.activeElement;const st=f&&f.id==='posq'?f.selectionStart:null;$('#mn').innerHTML=list||empty;if(st!==null){const q=$('#posq');if(q){q.focus();q.setSelectionRange(st,st)}}}
+ if(keepSearch){const f=document.activeElement;const stp=f&&f.id==='posq'?f.selectionStart:null;$('#mn').innerHTML=list||empty;if(stp!==null){const q=$('#posq');if(q){q.focus();q.setSelectionRange(stp,stp)}}}
  else $('#mn').innerHTML=list||empty;
  const ctEl=$('#ct');if(ctEl)ctEl.innerHTML=C.view?'<p class=mu style="text-align:center">To place an order, scan the QR code on your table.</p>':`<div class="card col"><h3>Your order</h3>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(C.menu[id].name)}</span><b>${Rs(pr(C.menu[id])*q)}</b></div>`).join('')||'<p class=mu>Cart is empty</p>'}${C.tables?`<label>Table</label><select id=ptb>${['Counter',...Object.values(C.tables).map(t=>t.name)].map(n=>`<option ${n===C.tn?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<div class=row><span class=mu>Subtotal</span><span>${Rs(sb)}</span></div><div class=row><span class=mu>VAT (${h.vat||0}%)</span><span>${Rs(vt)}</span></div><div class=row><span class=mu>Service (${h.svc||0}%)</span><span>${Rs(sv)}</span></div><div class=row><b>Total</b><b>${Rs(sb+vt+sv)}</b></div><label>Special instructions</label><textarea id=note rows=2>${esc(C.note)}</textarea><button class=btn data-act=place ${sb&&!closed?'':'disabled'}>Place order</button></div>`}
 Object.assign(A,{inc(d){C.cart[d.id]=(C.cart[d.id]||0)+1;cRender(true)},dec(d){if(--C.cart[d.id]<=0)delete C.cart[d.id];cRender(true)},
