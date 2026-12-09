@@ -268,6 +268,47 @@ body:has(.ax) #cn{display:none!important}
 .axf input{background:#1c1c1c;color:#f5f5f5;border-color:#333}
 .axbtn{background:#f5f5f5;color:#0a0a0a}
 .axlink{color:#f5f5f5}
+.axcol{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
+.axland{width:100%;max-width:420px;box-sizing:border-box;border-radius:26px;padding:34px 26px 26px;color:#f5f5f5;text-align:center;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:#101010;border:1px solid #262626;box-shadow:inset 0 3px 0 #f5b335,0 30px 80px #000a}
+.axlogo{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#1c1c1c;border:1px solid #333;display:grid;place-items:center}
+.axlogo .logo-img{width:50px;height:50px}
+.axland .eb{font-size:11px;letter-spacing:4px;font-weight:600;color:#f5b335}
+.axland h1{font-size:27px;line-height:1.35;margin:12px 0 12px;font-weight:800;color:#fff}
+.axland p{margin:0;font-size:14.5px;line-height:1.7;color:#a3a3a3}
+.axland .axchips{justify-content:center}
+.axland .axchips span{border:1px solid #333;color:#d4d4d4;background:transparent;font-size:12.5px}
+.axgo{display:block;width:100%;margin-top:26px;padding:15px;border:0;border-radius:14px;background:#f5b335;color:#111;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.3px;cursor:pointer}
+.axgo:active{transform:scale(.98)}
+.axlfoot{margin-top:18px;font-size:11px;letter-spacing:2px;color:#777}
+.axlfoot b{letter-spacing:4px;color:#bbb}
+@media(max-width:599px){.axland{padding:28px 18px 22px}.axland h1{font-size:23px}}
+.axhero{display:none}
+.axland{position:relative;overflow:hidden;padding:42px 28px 36px;background:radial-gradient(420px 260px at 50% 0%,#f5b33514,transparent 70%),#0b0b0b;border:1px solid #1f1f1f;box-shadow:0 0 0 1px #000,0 40px 90px #000c}
+.axland>*:not(.ridge){position:relative;z-index:1}
+.ridge{position:absolute;left:0;bottom:0;width:100%;height:120px;z-index:0;pointer-events:none}
+.axland .eb{display:inline-block;padding:5px 12px;border:1px solid #f5b33559;border-radius:999px;font-size:10.5px;letter-spacing:3px}
+.axland h1{font-size:26px;line-height:1.4;margin:20px 0 14px;font-weight:800}
+.axland h1 span{color:#f5b335}
+.axland>p{max-width:330px;margin-left:auto;margin-right:auto}
+.feat{list-style:none;padding:0;margin:26px 0 0;text-align:left;display:grid;gap:10px}
+.feat li{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid #222;border-radius:14px;background:#111c}
+.feat i{font-style:normal;font-size:13px;color:#f5b335;font-weight:800;min-width:24px}
+.feat b{display:block;font-size:14px;color:#f5f5f5;font-weight:700}
+.feat small{display:block;color:#8a8a8a;font-size:12px;margin-top:2px}
+.axgo span{display:inline-block;margin-left:6px;transition:transform .2s}
+.axgo:hover span{transform:translateX(4px)}
+.axgo:hover{background:#ffc862}
+.axland>*{animation:lrise .7s cubic-bezier(.2,.7,.2,1) both}
+.axland>*:nth-child(2){animation-delay:.05s}.axland>*:nth-child(3){animation-delay:.1s}.axland>*:nth-child(4){animation-delay:.16s}.axland>*:nth-child(5){animation-delay:.22s}.axland>*:nth-child(6){animation-delay:.28s}.axland>*:nth-child(7){animation-delay:.34s}
+@keyframes lrise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.axland>*{animation:none}}
+@media(max-width:599px){.axland{padding:32px 18px 28px}.axland h1{font-size:22px}}
+.axhero .eb{font-size:11px;letter-spacing:4px;color:#8a8a8a;font-weight:700}
+.axhero h2{font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;margin:10px 0;font-weight:600;color:#fff}
+.axhero p{margin:0;color:#a3a3a3;font-size:14px;line-height:1.55}
+.axchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.axchips span{font-size:12px;padding:6px 11px;border:1px solid #333;border-radius:999px;color:#d4d4d4}
+@media(max-width:599px){.axhero{padding:20px 18px}.axhero h2{font-size:22px}}
 .sbrand b{display:block;font-size:17px;letter-spacing:.3px;line-height:1.2}
 .sbrand small{display:block;color:var(--mu);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 /* ---- page banner ---- */
@@ -278,7 +319,7 @@ body:has(.ax) #cn{display:none!important}
 .pbi{width:50px;height:50px;flex:0 0 50px;border-radius:15px;display:grid;place-items:center;background:#ffffff22;border:1px solid #ffffff33}
 .pbi svg{width:24px;height:24px}
 @media(max-width:599px){.pbn{padding:14px 16px;border-radius:14px;gap:10px}.pbn h2{font-size:18px}.pbi{width:40px;height:40px;flex:0 0 40px}.pbi svg{width:20px;height:20px}}
-</style></head><body>
+</style><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap"></head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -385,10 +426,13 @@ async function route(u){S={uid:u.uid};
  idle()}
 
 /* ---------- NEW LOGIN / REGISTER PAGE ---------- */
-function login(reg){modal();
+let GO=false;
+function landing(){modal();$('#app').innerHTML=`<div class=ax><div class=axland><svg class=ridge viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80V120Z" fill="#f5b335" opacity=".07"/><path d="M0 92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80" fill="none" stroke="#f5b335" stroke-width="1.2" opacity=".55" vector-effect="non-scaling-stroke"/></svg><div class=axlogo>${MARK}</div><div class=eb>BY NABIN KHANAL</div><h1>आजदेखि आफ्नो<br><span>व्यवसाय डिजिटल</span> बनाउनुहोस्</h1><p>मेनु, अर्डर, टेबल, भान्सा, बिलिङ र रिपोर्ट, सबै एउटै ठाउँमा। रेष्टुरेन्ट, क्याफे र होटलका लागि।</p><ul class=feat><li><i>०१</i><div><b>QR टेबल अर्डर</b><small>ग्राहकले टेबलबाटै अर्डर गर्न सक्छन्</small></div></li><li><i>०२</i><div><b>भान्सा डिस्प्ले</b><small>अर्डर तुरुन्तै भान्सामा पुग्छ</small></div></li><li><i>०३</i><div><b>प्रत्यक्ष रिपोर्ट</b><small>बिक्री र हिसाब एकै ठाउँमा</small></div></li></ul><button class=axgo data-act=start>सुरु गर्नुहोस् <span>→</span></button><div class=axlfoot><b>HIMAL : POS</b> · v1.01</div></div></div>`}
+function login(reg){modal();if(!GO)return landing();
  const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
  const LOGO=MARK;
- $('#app').innerHTML=`<div class=ax><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.01</span></div></div>`}
+ const HERO=`<div class=axhero><div class=eb>BY NABIN KHANAL</div><h2>Aaja dekhi aafno business digital banaunus</h2><p>Menu, orders, tables, kitchen, billing ra reports, sabai ek thau ma. Restaurant, cafe ra hotel ko lagi banayeko.</p><div class=axchips><span>QR table order</span><span>Kitchen display</span><span>Live reports</span></div></div>`;
+ $('#app').innerHTML=`<div class=ax><div class=axcol><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.01</span></div></div></div>`}
 
 const LK=()=>{try{return JSON.parse(localStorage.getItem('lk')||'{}')}catch{return{}}},
 setLK=(em,v)=>{const L=LK();if(v)L[em]=v;else delete L[em];localStorage.setItem('lk',JSON.stringify(L))},
@@ -429,7 +473,7 @@ document.addEventListener('click',e=>{if(e.target.id==='md')return modal();const
 document.addEventListener('submit',e=>{e.preventDefault();const f=F[e.target.dataset.f];f&&f(Object.fromEntries(new FormData(e.target)),e.target)});
 document.addEventListener('input',e=>{if(e.target.id==='note')C.note=e.target.value;if(e.target.id==='posq')posFilter(e.target.value);if(e.target.name==='img'&&$('#pv')){const u=imgU(e.target.value),p=$('#pv');if(u)p.src=u;else{p.removeAttribute('src');p.style.display='none';$('#pm').textContent=''}}});
 document.addEventListener('change',e=>{if(e.target.id==='ptb')C.tn=e.target.value;if(e.target.id==='rg'&&S.rd)S.rd()});
-Object.assign(A,{theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('th',t)},out:()=>signOut(auth),cm:()=>modal(),toLogin:()=>login(),toReg:()=>login(1),
+Object.assign(A,{start:()=>{GO=true;login()},theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('th',t)},out:()=>signOut(auth),cm:()=>modal(),toLogin:()=>login(),toReg:()=>login(1),
  toggleAmt(){localStorage.setItem('hideAmt',HID()?'0':'1');go()},
  posClear(){const q=$('#posq');if(q){q.value='';posFilter('')}},
  adv:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:NX[d.s]})),pay:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{pay:{m:d.m,at:Date.now()},billRequested:null})),
