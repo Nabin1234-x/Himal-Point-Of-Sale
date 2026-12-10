@@ -327,7 +327,6 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .lx-box h5,.lx-sec,.lx-t th,.lx-meta b,.lx-terms b{color:#14130f!important}
 .lx-sec,.lx-t th{border-color:#14130f!important}
 .lx-totals .l.due{background:#fff7e0!important;color:#14130f!important}
-/* ===== Professional dashboard ===== */
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .dtrial{margin:10px 0;padding:10px 14px;border-radius:12px;background:#d9770614;border:1px solid #d9770640}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0}
@@ -355,13 +354,13 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .occ b{font-size:22px;display:block}
 .dtw{width:100%;font-size:13px}
 .dtw td,.dtw th{padding:7px 6px}
-.chart-wrap{position:relative}
 .bars{height:180px}
 .bars>div{position:relative}
 .bars>div b{font-size:10px;color:var(--mu);font-weight:600}
 .bars>div:hover i{filter:brightness(1.15)}
 .bars>div.today i{background:var(--ok)}
 .empty{color:var(--mu);padding:16px 0;text-align:center}
+.codebox{font-size:26px;letter-spacing:10px;text-align:center;font-weight:800}
 </style>
 <link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -373,11 +372,11 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendEmailVerification,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
-let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null;
+let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null,HK=[],HKID=null,RAF=0;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
 HID=()=>localStorage.getItem('hideAmt')==='1',
 Mv=n=>HID()?'Rs. ••••••':Rs(n),
@@ -394,7 +393,9 @@ ring=()=>{try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(
   [0,.4].forEach(dt=>{const t=ACX.currentTime+dt;[[880,.6],[1760,.35],[2640,.15]].forEach(([f,g])=>{const o=ACX.createOscillator(),v=ACX.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(v);v.connect(ACX.destination);o.start(t);o.stop(t+1.3)})})}catch{}},
 startBell=()=>{if(!BT){ring();BT=setInterval(ring,3000)}},
 stopBell=()=>{if(BT){clearInterval(BT);BT=null}},
-clr=all=>{stopBell();L.forEach(u=>u());L=[];if(all){G.forEach(u=>u());G=[]}},
+sched=f=>{if(!RAF)RAF=requestAnimationFrame(()=>{RAF=0;f()})},
+refresh=()=>sched(()=>{if(S.pageDraw)S.pageDraw()}),
+clr=all=>{stopBell();L.forEach(u=>u());L=[];if(all){G.forEach(u=>u());G=[];stopHub()}},
 sub=(p,cb,k,q)=>{const u=onValue(ref(db,p),s=>{let v=s.val()||{};if(q){v=Object.fromEntries(Object.entries(v).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-q))}cb(v)},e=>toast(ERR[e.code]||e.message,'err'));(k?G:L).push(u);return u},
 ico=d=>`<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="${d}"/></svg>`,
 st=h=>Date.now()>h.expires?['Expired','er']:h.plan==='trial'?['Trial','wa']:['Active','ok'],
@@ -460,21 +461,35 @@ const idle=()=>{clearTimeout(IT);if(auth.currentUser&&!auth.currentUser.isAnonym
 ['click','keydown','touchstart','mousemove'].forEach(e=>addEventListener(e,idle,{passive:true}));
 ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
 let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<300&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false});
+
+/* ---------- Shared live data hub: one listener per data set for the whole session ---------- */
+function stopHub(){HK.forEach(u=>u());HK=[];HKID=null}
+function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;const p='hotels/'+S.hid;
+ HK.push(onValue(ref(db,p+'/rooms'),s=>{S.rooms=s.val()||{};refresh()}));
+ HK.push(onValue(ref(db,p+'/bookings'),s=>{S.bk=s.val()||{};refresh()}));
+ HK.push(onValue(ref(db,p+'/income'),s=>{S.II=s.val()||{};mergeRO()}));
+ HK.push(onValue(ref(db,'tables/'+S.hid),s=>{S.tbl=S.t=s.val()||{};refresh()}));
+ HK.push(onValue(ref(db,'orders/'+S.hid),s=>{const all=s.val()||{};
+  S.OO=S.ord=Object.fromEntries(Object.entries(all).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-500));
+  beepChk(Object.values(S.OO).filter(x=>x.status==='pending').length);mergeRO()}));
+}
+function mergeRO(){S.ro={...(S.OO||{}),...incRows(S.II)};refresh()}
+
 onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
- if(u&&!u.isAnonymous){if(needsVerify(u))return verifyScreen(u);return run(()=>gate(u))}
+ if(u&&!u.isAnonymous){return run(()=>gate(u))}
  if(u)return signOut(auth);
  login()});
 let PENDING=null;
 const DID=(()=>{try{let d=localStorage.getItem('did');if(!d){d=crypto.randomUUID();localStorage.setItem('did',d)}return d}catch{return 'nolocal'}})();
 const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))).val();
-async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});try{await emailjs.send('service_4d9rlai','template_9yw1l8s',{to_email:u.email,code},'le4U1nXEOomWNvZsl')}catch(e){throw Error('Code email pathaune mildaina: '+(e&&(e.text||e.message))||'EmailJS error')}}
+async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});try{await emailjs.send('service_4d9rlai','template_9yw1l8s',{to_email:u.email,code},'le4U1nXEOomWNvZsl')}catch(e){throw Error('Code email pathaune mildaina: '+((e&&(e.text||e.message))||'EmailJS error'))}}
 async function sendOrOut(u){try{await sendDeviceCode(u)}catch(e){await signOut(auth);throw e}}
-async function verifyDeviceCode(u,input){const o=(await get(ref(db,`users/${u.uid}/otp`))).val();if(!o||Date.now()>o.exp)throw Error('Code expire bhayo. Login feri garnus.');if(o.tries>=3)throw Error('Dherai galat try. Login feri garnus.');if(await sha(String(input).trim()+u.uid)!==o.h){await update(ref(db,`users/${u.uid}/otp`),{tries:o.tries+1});throw Error('Code galat chha');}await set(ref(db,`users/${u.uid}/devices/${DID}`),{ts:Date.now()});await set(ref(db,`users/${u.uid}/otp`),null);}
-const devicePrompt=email=>modal(`<form data-f=devcode><h3>Verification code</h3><p class=mu style="margin-bottom:10px">Code pathaieko chha: <b>${esc(email)}</b>. 10 minute bhitra haalnus.</p><label>6-digit code</label><input name=code required inputmode=numeric pattern="[0-9]{6}" maxlength=6 autocomplete=one-time-code><div class=row><button type=button class="btn s" data-act=devcancel>Cancel</button><button type=button class="btn s" data-act=devresend>Resend code</button><button class=btn>Verify</button></div></form>`);
+async function verifyDeviceCode(u,input){const o=(await get(ref(db,`users/${u.uid}/otp`))).val();if(!o||Date.now()>o.exp)throw Error('Code expire bhayo. Login feri garnus.');if(o.tries>=3)throw Error('Dherai galat try. Login feri garnus.');if(await sha(String(input).trim()+u.uid)!==o.h){await update(ref(db,`users/${u.uid}/otp`),{tries:o.tries+1});throw Error('Code galat chha')}await set(ref(db,`users/${u.uid}/devices/${DID}`),{ts:Date.now()});await set(ref(db,`users/${u.uid}/otp`),null);}
+const devicePrompt=email=>modal(`<form data-f=devcode><h3>Verification code</h3><p class=mu style="margin-bottom:10px">Account / naya device verify garna code pathaieko chha: <b>${esc(email)}</b>. 10 minute bhitra haalnus.</p><label>6-digit code (Gmail / spam ma hernus)</label><input class=codebox name=code required inputmode=numeric pattern="[0-9]{6}" maxlength=6 autocomplete=one-time-code><div class=row><button type=button class="btn s" data-act=devcancel>Cancel</button><button type=button class="btn s" data-act=devresend>Resend code</button><button class=btn>Verify</button></div></form>`);
 A.devcancel=()=>{modal();signOut(auth)};
 A.devresend=()=>run(async()=>{await sendDeviceCode(PENDING);toast('New code sent');return 1});
-F.devcode=d=>run(async()=>{const u=PENDING;await verifyDeviceCode(u,d.code);await set(ref(db,`users/${u.uid}/verified`),true);PENDING=null;modal();await route(u);return 1});
+F.devcode=d=>run(async()=>{const u=PENDING;await verifyDeviceCode(u,d.code);PENDING=null;modal();await route(u);return 1});
 async function gate(u){
   if(u.email.endsWith(SD)) return route(u);
   if(!(await deviceKnown(u))){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}
@@ -483,8 +498,7 @@ async function gate(u){
 async function route(u){S={uid:u.uid};
  if(u.email===OWNER)S.role='admin';
  else{const p=(await get(ref(db,'users/'+u.uid))).val();if(!p){await signOut(auth);throw Error('Account not found')}S.role=p.role;S.hid=p.hotelId;S.name=p.name||''}
- const acc=ACC[S.role]||[];
- S.page=acc[0];
+ S.page=(ACC[S.role]||[])[0];
  if(S.hid)sub('hotels/'+S.hid,h=>{S.hotel=h;const lk=Date.now()>h.expires;if(S.locked!==lk){S.locked=lk;shell()}},1);else shell();
  idle()}
 
@@ -493,8 +507,7 @@ function landing(){modal();$('#app').innerHTML=`<div class=ax><div class=axland>
 function login(reg){modal();if(!GO)return landing();
  const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
  const LOGO=MARK;
- const HERO=`<div class=axhero><div class=eb>BY NABIN KHANAL</div><h2>Aaja dekhi aafno business digital banaunus</h2><p>Menu, orders, tables, kitchen, billing ra reports, sabai ek thau ma. Restaurant, cafe ra hotel ko lagi banayeko.</p><div class=axchips><span>QR table order</span><span>Kitchen display</span><span>Live reports</span></div></div>`;
- $('#app').innerHTML=`<div class=ax><div class=axcol><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.02</span></div></div></div>`}
+ $('#app').innerHTML=`<div class=ax><div class=axcol><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial · Email ma code aauchha':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.02</span></div></div></div>`}
 
 const LK=()=>{try{return JSON.parse(localStorage.getItem('lk')||'{}')}catch{return{}}},
 setLK=(em,v)=>{const L=LK();if(v)L[em]=v;else delete L[em];localStorage.setItem('lk',JSON.stringify(L))},
@@ -521,20 +534,23 @@ F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Er
  await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});
  REG=0;await gate(user)}finally{REG=0}});
 
+/* Forgot password: Firebase reset link (code-based reset needs a Cloud Function, see note) */
 Object.assign(A,{fgt(){modal(`<form data-f=fpw><h3>Reset password</h3><p class=mu style="margin-bottom:10px">Owner: apni registered email lekhnus. Reset link email ma aauchha.</p><label>Owner email</label><input name=id type=email required autocomplete=email><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Send reset link</button></div></form>`)}});
 F.fpw=d=>run(async()=>{const id=d.id.trim().toLowerCase();if(!id.includes('@')||id.endsWith(SD))throw Error('Staff ko password owner le reset garne ho. Owner sanga kura garnus.');try{await sendPasswordResetEmail(auth,id)}catch(e){if(e.code!=='auth/user-not-found')throw e}modal();toast('If this email is registered, a reset link was sent. Check spam too.');return 1});
+
 function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):(ACC[S.role]||[]);if(!tabs.includes(S.page))S.page=tabs[0];
- $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;go()}
+ $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;
+ hub();go()}
 const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h3>Subscription expired</h3><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
 const MARK=`<img class=logo-img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy=no-referrer>`;
 const BN={dash:['Overview','Today at a glance'],orders:['Orders','Table & room orders'],pos:['Point of Sale','Take orders and bill'],menu:['Menu','Dishes, prices & photos'],tables:['Tables & QR','Table QR codes'],staff:['Staff','Accounts & roles'],reports:['Reports','Sales by period'],billing:['Billing & Plan','Subscription & payments'],settings:['Settings','Restaurant details & tax'],kitchen:['Kitchen','Pending & cooking orders'],admin:['Company Admin','Restaurants & payments'],rooms:['Rooms','Room status & check-in'],bookings:['Bookings','Stays & invoices'],roomMenu:['Room Menu','In-room dining items']};
 function banner(){const p=S.page,b=BN[p]||[LB[p]||'',''];const e=$('#bn');if(e)e.innerHTML=`<div class=pbn><div class=pbi>${ico(IC[p]||IC.dash)}</div><div><h2>${b[0]}</h2><small>${b[1]}</small></div></div>`}
-function go(){clr();S.pc=undefined;S.dd=null;S.rd=null;document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===S.page));banner();(S.locked&&S.role!=='owner'?lockMsg:PG[S.page])()}
+function go(){clr();S.pc=undefined;S.pageDraw=null;document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===S.page));banner();(S.locked&&S.role!=='owner'?lockMsg:PG[S.page])()}
 document.addEventListener('click',e=>{if(e.target.id==='md')return modal();const t=e.target.closest('[data-act],[data-go]');if(!t)return;if(t.tagName==='A'&&!t.getAttribute('target'))e.preventDefault();
  if(t.dataset.go){S.page=t.dataset.go;return go()}const f=A[t.dataset.act];f&&f(t.dataset,t)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=F[e.target.dataset.f];f&&f(Object.fromEntries(new FormData(e.target)),e.target)});
 document.addEventListener('input',e=>{if(e.target.id==='note')C.note=e.target.value;if(e.target.id==='posq')posFilter(e.target.value);if(e.target.name==='img'&&$('#pv')){const u=imgU(e.target.value),p=$('#pv');if(u)p.src=u;else{p.removeAttribute('src');p.style.display='none';$('#pm').textContent=''}}});
-document.addEventListener('change',e=>{if(e.target.id==='ptb')C.tn=e.target.value;if(e.target.id==='rg'&&S.rd)S.rd()});
+document.addEventListener('change',e=>{if(e.target.id==='ptb')C.tn=e.target.value;if((e.target.id==='rg'||e.target.id==='bf')&&S.pageDraw)S.pageDraw()});
 Object.assign(A,{start:()=>{GO=true;login()},theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('th',t)},out:()=>signOut(auth),cm:()=>modal(),toLogin:()=>login(),toReg:()=>login(1),
  toggleAmt(){localStorage.setItem('hideAmt',HID()?'0':'1');go()},
  posClear(){const q=$('#posq');if(q){q.value='';posFilter('')}},
@@ -566,7 +582,7 @@ function pdfBuild(a,k){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Erro
  ttl=k==='t'?"Today's":k==='y'?"Yesterday's":'Last 7 Days',
  rng=k==='w'?fd(lo)+' - '+fd(t)+' '+new Date(t).getFullYear():new Date(lo).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}),
  s=sum(a,lo,hi),tp=top(a,lo,hi,8),ls=a.filter(x=>x.ts>=lo&&x.ts<hi&&live(x)).sort((x,y)=>x.ts-y.ts),
- who=(S.name||'Manager')+' ('+(S.role||'')[0]?.toUpperCase()+(S.role||'').slice(1)+')',
+ role=S.role||'',who=(S.name||'Manager')+' ('+role.charAt(0).toUpperCase()+role.slice(1)+')',
  doc=new J({unit:'mm',format:'a4'}),M=15,R=195;let y=0,z=0;
  const tx=(v,x,yy,o)=>doc.text(String(v),x,yy,o),
  chk=n=>{if(y+n>278){doc.addPage();y=18}},
@@ -605,7 +621,7 @@ Object.assign(A,{plansM(){const s=S.d.set,p=plans(s);modal(`<form data-f=plans><
  rej:d=>run(async()=>{await set(ref(db,`payments/${d.h}/${d.id}/status`),'rejected');return 1})});
 F.plans=d=>run(async()=>{await set(ref(db,'settings'),{plans:{m:+d.m,h:+d.h,y:+d.y},pay:d.pay,payQr:(d.payQr||'').trim()});modal();toast('Saved');return 1});
 
-/* ---------- Professional dashboard ---------- */
+/* ---------- Dashboard ---------- */
 function dash(){const h=S.hotel||{};
  $('#pg').innerHTML=`<div class=dhead><div><h2>Dashboard</h2><small class=mu id=dsub></small></div><div class=row><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div></div>${h.plan==='trial'?`<div class=dtrial>Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=kpi class=kpis></div><div class=dgrid><div class="card dspan2"><div class=row><h3>Sales · last 7 days</h3><small class=mu id=wk></small></div><div id=ch></div></div><div class=card><h3>Payment mix · today</h3><div id=dpm></div></div><div class=card><h3>Cash & bank · last 7 days</h3><div id=cb></div></div><div class=card><h3>Top items · today</h3><div id=tp></div></div><div class="card dspan2"><div class=row><h3>Live orders</h3><small class=mu id=lv></small></div><div id=lo></div></div><div class=card><h3>Rooms & tables</h3><div id=occ></div></div></div>`;
 
@@ -652,7 +668,7 @@ function dash(){const h=S.hotel||{};
   $('#occ').innerHTML=`<div class=occ><div><b>${tblOpen}/${tblTotal}</b><small class=mu>Tables occupied</small></div><div><b>${rs.o}/${rs.t}</b><small class=mu>Rooms occupied</small></div></div><div class=dbar><span>Rooms available</span><b>${rs.a}</b></div><div class=dbar><span>Rooms cleaning</span><b>${rs.c}</b></div><div class=dbar><span>Rooms maintenance</span><b>${rs.m}</b></div>`;
  };
  const safeDraw=()=>{try{draw()}catch(e){console.error('Dashboard:',e);const k=$('#kpi');if(k)k.innerHTML=`<div class="card empty">Dashboard error: ${esc(e.message)} (F12 console herau)</div>`}};
- S.dd=safeDraw;safeDraw()}
+ S.pageDraw=safeDraw;safeDraw()}
 
 function menu(){$('#pg').innerHTML='<div class=row><h2>Menu</h2><button class=btn data-act=mEdit>Add item</button></div><div class=card style="margin:12px 0"><form class=row data-f=cat style="margin-bottom:8px"><input name=name placeholder="New category (e.g. Starters, Drinks)" required style="flex:1;margin:0"><button class="btn s">Add category</button></form><div id=cl class=row style="justify-content:flex-start"></div></div><div id=ls class=mg></div>';
  sub('categories/'+S.hid,c=>{S.cats=c;$('#cl').innerHTML=Object.entries(c).map(([id,x])=>`<span class=bd style="font-size:12px;padding:4px 10px">${esc(x.name)} <a data-act=cDel data-id=${id} style="cursor:pointer">×</a></span>`).join('')||'<small class=mu>No categories yet.</small>'});
@@ -699,14 +715,17 @@ function settings(){const h=S.hotel,f=(n,l,v,x='')=>`<label>${l}</label><input n
 F.set=d=>run(async()=>{await update(ref(db,'hotels/'+S.hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:d.wa.trim(),pan:d.pan.trim(),address:d.address.trim(),vat:+d.vat||0,svc:+d.svc||0,roomTax:Math.max(0,+d.roomTax||0),roomSvcTax:Math.max(0,+d.roomSvcTax||0),appUrl:d.appUrl.trim(),payQr:imgU(d.payQr),payName:(d.payName||'').trim()});toast('Settings saved');return 1});
 
 onValue(ref(db,'.info/connected'),s=>{const e=$('#cn'),on=s.val();e.style.display='block';e.textContent=on?'● Live':'● Offline';e.style.color=on?'var(--ok)':'var(--er)'});
+
+/* ---------- Reports ---------- */
 function reports(){$('#pg').innerHTML='<div class=row><h2>Reports</h2><span class=row><button class="btn sm s" data-act=toggleAmt>'+(HID()?'👁 Show amounts':'🙈 Hide amounts')+'</button><select id=rg style="width:auto;margin:0"><option value=1>Today<option value=y>Yesterday<option value=7>Last 7 days<option value=30>Last 30 days</select><button class="btn s" data-act=csv>Export CSV</button></span></div>'+waBtns()+'<div id=ls></div>';
  const draw=()=>{if(!$('#rg'))return;const v=$('#rg').value,t=T0(),t0=v==='y'?t-DAY:t-(+v-1)*DAY,t1=v==='y'?t:t+DAY,ae=Object.entries(S.ro||{}).filter(([,x])=>x.ts>=t0&&x.ts<t1).sort((x,y)=>y[1].ts-x[1].ts),a=ae.map(([,x])=>x),s=sum(a,t0,t1),tp=top(a,t0,t1,10);S.rp=a;
  $('#ls').innerHTML=`<div class=grid>${[['Total sales (paid)',Mv(s.sales)],['Room income',Mv(roomIncome(t0,t1))],['Orders',s.n],['Cash',Mv(s.cash)],['Online',Mv(s.online)],['Unpaid',Mv(s.unpaid)]].map(([k,x])=>`<div class="card stat"><small class=mu>${k}</small><b>${x}</b></div>`).join('')}</div>${tp.length?`<div class="card tw" style="margin-top:14px"><h3>Top selling items</h3><table><tr><th>Item<th>Qty<th>Amount</tr>${tp.map(([n,r])=>`<tr><td>${esc(n)}<td>${r.q}<td>${Mv(r.v)}`).join('')}</table></div>`:''}<div class="card tw" style="margin-top:14px"><table><tr><th>Date<th>Table<th>Items<th>Total<th>Payment<th>Status<th>Bill</tr>${ae.map(([id,x])=>`<tr><td>${new Date(x.ts).toLocaleString()}<td>${esc(x.table)}<td>${(x.items||[]).map(i=>i.qty+' × '+esc(i.name)).join(', ')||esc(x.note||'Room income')}<td>${Mv(x.total)}<td>${x.pay?x.pay.m:'Unpaid'}<td>${x.status}<td>${x.kind==='income'?'<span class=mu>Room income</span>':`<span class=row style="justify-content:flex-start;flex-wrap:nowrap"><button class="btn sm s" data-act=rView data-id=${id}>View Bill</button><button class="btn sm" data-act=rPrt data-id=${id}>Print Bill</button></span>`}`).join('')}</table></div>`};
- S.rd=draw;draw()}
+ S.pageDraw=draw;draw()}
 A.csv=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},rows=[['Date','Table','Items','Subtotal','VAT','Service','Total','Payment','Status'],...(S.rp||[]).map(x=>[new Date(x.ts).toLocaleString(),x.table,(x.items||[]).map(i=>i.qty+'x '+i.name).join('; ')||(x.note||''),x.sub||'',x.vat||'',x.svc||'',x.total,x.pay?x.pay.m:'Unpaid',x.status])],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='himal-report.csv';a.click()};
 F.cat=(d,f)=>run(async()=>{await set(push(ref(db,'categories/'+S.hid)),{name:d.name.trim()});f.reset();return 1});
 Object.assign(A,{cDel:d=>confirm('Delete this category? Items keep their current category name.')&&run(()=>remove(ref(db,`categories/${S.hid}/${d.id}`))),eye(d,t){const i=t.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide'}});
 
+/* ---------- Orders (uses shared live data, no extra listeners) ---------- */
 const activeOf=t=>Object.entries(S.ord||{}).filter(([,x])=>x.table===t&&!x.pay&&x.status!=='cancelled');
 function tCard(n,list){const wt=S.role==='waiter',bill=list.some(([,x])=>x.billRequested),total=list.reduce((s,[,x])=>s+tot(x),0),
  first=list.length?list.reduce((m,[,x])=>SS.indexOf(x.status)<SS.indexOf(m)?x.status:m,list[0][1].status):'',
@@ -716,16 +735,13 @@ function tCard(n,list){const wt=S.role==='waiter',bill=list.some(([,x])=>x.billR
  ${list.length?`<div class=tt>${Mv(total)}</div><div class=mu>${list.length} open order(s) · ${items} item(s)</div>`:'<div class=mu>Empty · ready for guests</div>'}
  <div class=row style="margin-top:auto;padding-top:8px"><button class="btn sm s" data-act=tView data-t="${e}">View</button>${list.length&&!wt?`<button class="btn sm g" data-act=tView data-t="${e}">Pay</button>`:''}${list.length&&wt?(bill?'<button class="btn sm s" disabled>Bill requested</button>':`<button class="btn sm" data-act=tReq data-t="${e}">Request Bill</button>`):''}</div></div>`}
 function orders(){$('#pg').innerHTML='<h2>Orders</h2><div id=rl></div><div id=ls style="margin-top:12px"></div>';
- const drawRooms=()=>{const rs=Object.entries(S.rooms||{}).filter(([,r])=>r.status==='occupied'&&r.currentBookingId);
-  $('#rl').innerHTML=rs.length?`<h3 style="margin-top:12px">Booked rooms</h3><div class=tgrid style="margin-top:8px">${rs.map(([id,r])=>{const bk=(S.bk||{})[r.currentBookingId]||{},food=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0);return `<div class="tc"><div class=row><b class=tn>Room ${esc(r.number)}</b><span class="bd wa">Booked</span></div><div><b>${esc(bk.guestName||'Guest')}</b></div><div class=mu>${esc(bk.checkIn||'')} → ${esc(bk.checkOut||'')}</div><div class=tt>${Mv(food)}</div><div class=mu>${(bk.foodOrders||[]).length} food order(s) · Advance ${Mv(bk.advance||0)}</div><div class=row style="margin-top:auto;padding-top:8px"><button class="btn sm" data-act=roomOrder data-id="${r.currentBookingId}">+ Food Order</button><button class="btn sm s" data-act=roomView data-id="${id}">Bill</button></div></div>`}).join('')}</div>`:''};
- sub('hotels/'+S.hid+'/rooms',r=>{S.rooms=r;drawRooms()});
- sub('hotels/'+S.hid+'/bookings',b=>{S.bk=b;drawRooms()});
- const draw=()=>{const o=S.ord||{},G={};
+ const draw=()=>{if(!$('#ls'))return;const o=S.OO||{},G={};
+  const rs=Object.entries(S.rooms||{}).filter(([,r])=>r.status==='occupied'&&r.currentBookingId);
+  $('#rl').innerHTML=rs.length?`<h3 style="margin-top:12px">Booked rooms</h3><div class=tgrid style="margin-top:8px">${rs.map(([id,r])=>{const bk=(S.bk||{})[r.currentBookingId]||{},food=(bk.foodOrders||[]).reduce((s,o)=>s+(+o.total||0),0);return `<div class="tc"><div class=row><b class=tn>Room ${esc(r.number)}</b><span class="bd wa">Booked</span></div><div><b>${esc(bk.guestName||'Guest')}</b></div><div class=mu>${esc(bk.checkIn||'')} → ${esc(bk.checkOut||'')}</div><div class=tt>${Mv(food)}</div><div class=mu>${(bk.foodOrders||[]).length} food order(s) · Advance ${Mv(bk.advance||0)}</div><div class=row style="margin-top:auto;padding-top:8px"><button class="btn sm" data-act=roomOrder data-id="${r.currentBookingId}">+ Food Order</button><button class="btn sm s" data-act=roomView data-id="${id}">Bill</button></div></div>`}).join('')}</div>`:'';
   Object.values(S.tbl||{}).forEach(x=>{G[x.name]=G[x.name]||[]});
   Object.entries(o).filter(([,x])=>!x.pay&&x.status!=='cancelled'&&x.type!=='room-service').forEach(([id,x])=>{(G[x.table]=G[x.table]||[]).push([id,x])});
   $('#ls').innerHTML=(S.role==='waiter'?'':bAl(o))+`<div class=tgrid>${Object.keys(G).map(n=>tCard(n,G[n])).join('')||'<p class=mu>No tables yet. Add tables in Tables & QR.</p>'}</div>`};
- sub('tables/'+S.hid,t=>{S.tbl=t;draw()});
- sub('orders/'+S.hid,o=>{S.ord=o;beepChk(Object.values(o).filter(x=>x.status==='pending').length);draw()},0,200)}
+ S.pageDraw=draw;draw()}
 Object.assign(A,{
  tView(d){const list=activeOf(d.t),wt=S.role==='waiter',mg=['owner','manager'].includes(S.role);
   if(!list.length)return toast('No open orders for this table','err');
@@ -742,10 +758,13 @@ Object.assign(A,{
  tReq(d){const list=activeOf(d.t);if(!list.length)return;
   run(async()=>{const up={};list.forEach(([id])=>{up[`orders/${S.hid}/${id}/billRequested`]=true});await update(ref(db),up);toast('Bill requested for Table '+d.t);return 1})}});
 
+/* ---------- Kitchen ---------- */
 function kitchen(){$('#pg').innerHTML='<h2>Kitchen Display</h2><div id=ls class=kds style="margin-top:12px"></div>';
- sub('orders/'+S.hid,o=>{const pend=Object.values(o).filter(x=>x.status==='pending').length;pend?startBell():stopBell();
-  $('#ls').innerHTML=['pending','accepted','preparing','ready'].map(c=>`<div class=col><b>${c.toUpperCase()}</b>${Object.entries(o).filter(([,x])=>x.status===c).sort((a,b)=>a[1].ts-b[1].ts).map(([id,x])=>`<div class=card><b>${esc(x.table)}</b><div style="margin:6px 0">${(x.items||[]).map(i=>`<div>${i.qty} × ${esc(i.name)}</div>`).join('')}${x.note?`<small class=mu>Note: ${esc(x.note)}</small>`:''}</div>${c!=='ready'?`<button class="btn sm" data-act=adv data-id=${id} data-s=${c}>${NL[c]}</button>`:''}</div>`).join('')}</div>`).join('')},0,150)}
+ const draw=()=>{if(!$('#ls'))return;const o=S.OO||{};const pend=Object.values(o).filter(x=>x.status==='pending').length;pend?startBell():stopBell();
+  $('#ls').innerHTML=['pending','accepted','preparing','ready'].map(c=>`<div class=col><b>${c.toUpperCase()}</b>${Object.entries(o).filter(([,x])=>x.status===c).sort((a,b)=>a[1].ts-b[1].ts).slice(0,60).map(([id,x])=>`<div class=card><b>${esc(x.table)}</b><div style="margin:6px 0">${(x.items||[]).map(i=>`<div>${i.qty} × ${esc(i.name)}</div>`).join('')}${x.note?`<small class=mu>Note: ${esc(x.note)}</small>`:''}</div>${c!=='ready'?`<button class="btn sm" data-act=adv data-id=${id} data-s=${c}>${NL[c]}</button>`:''}</div>`).join('')}</div>`).join('')};
+ S.pageDraw=draw;draw()}
 
+/* ---------- POS / customer menu ---------- */
 let POSQ='';
 function posFilter(v){POSQ=String(v||'').trim().toLowerCase();cRender(true)}
 function pos(){C={hid:S.hid,h:S.hotel,cart:{},menu:{},tables:{},u:S.uid,tn:'Counter',note:''};POSQ='';
@@ -787,6 +806,7 @@ Object.assign(A,{inc(d){C.cart[d.id]=(C.cart[d.id]||0)+1;cRender(true)},dec(d){i
  else{const r=push(ref(db,'orders/'+C.hid));k=r.key;mo={uid:C.u,table:C.tn,items:its,sub:sb,vat,svc,total:sb+vat+svc,status:'pending',note:(C.note||'').trim(),ts:Date.now()};await set(r,mo)}
  C.cart={};C.note='';if(!C.tables){C.oid=k;localStorage.setItem('o_'+C.hid,k);track()}cRender();toast(ex?'Items added to table order':'Order placed!');if(C.tables){S.ord={...S.ord,[k]:mo};A.bill({id:k})}return 1})});
 
+/* ---------- Rooms (fast: uses shared rooms data) ---------- */
 const roomStats=rooms=>{const R=Object.values(rooms||{});return{t:R.length,a:R.filter(r=>r.status==='available').length,o:R.filter(r=>r.status==='occupied').length,c:R.filter(r=>r.status==='cleaning').length,m:R.filter(r=>r.status==='maintenance').length}};
 const roomStatusBd=st=>st==='available'?'ok':st==='occupied'?'wa':st==='cleaning'?'er':'';
 const roomStatusColor=st=>st==='available'?'#16a34a':st==='occupied'?'#d97706':st==='cleaning'?'#dc2626':'#7a7867';
@@ -824,9 +844,9 @@ const fileToBase64=(file,max=800,q=.7)=>new Promise((res,rej)=>{
  r.readAsDataURL(file);
 });
 
-function rooms(){const h=S.hotel||{};
+function rooms(){
  $('#pg').innerHTML=`<div class=row><h2>Rooms</h2><button class=btn data-act=rAdd>Add room</button></div><div id=rs class=grid style="margin:12px 0"></div><div id=ls class=tgrid style="margin-top:8px"></div>`;
- sub('hotels/'+S.hid+'/rooms',r=>{S.rooms=r;const s=roomStats(r);
+ const draw=()=>{if(!$('#ls'))return;const r=S.rooms||{},s=roomStats(r);
   $('#rs').innerHTML=[['Total',s.t],['Available',s.a],['Occupied',s.o],['Cleaning',s.c],['Maintenance',s.m]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
   $('#ls').innerHTML=Object.entries(r).map(([id,rm])=>{
    const bd=roomStatusBd(rm.status),col=roomStatusColor(rm.status),chk=rm.status==='available'?'Check In':rm.status==='occupied'?'Room View':rm.status==='cleaning'?'Mark Clean':'';
@@ -839,7 +859,8 @@ function rooms(){const h=S.hotel||{};
     <button class="btn sm s" data-act=rEdit data-id="${id}">Edit</button>
     <button class="btn sm d" data-act=rDel data-id="${id}">Del</button>
     ${chk?`<button class="btn sm ${rm.status==='available'?'g':rm.status==='cleaning'?'s':''}" data-act=${rm.status==='available'?'checkIn':rm.status==='occupied'?'roomView':'cleanDone'} data-id="${id}">${chk}</button>`:''}
-   </div></div>`}).join('')||'<p class=mu>No rooms yet. Click "Add room" to start.</p>'})}
+   </div></div>`}).join('')||'<p class=mu>No rooms yet. Click "Add room" to start.</p>'};
+ S.pageDraw=draw;draw()}
 
 Object.assign(A,{
  rAdd(){modal(`<form data-f=room><h3>Add Room</h3>
@@ -847,24 +868,24 @@ Object.assign(A,{
   <div class=g2><div><label>Rate per night (Rs) *</label><input name=rate type=number min=0 required></div><div><label>Capacity *</label><input name=capacity type=number min=1 value=2 required></div></div>
   <div class=g2><div><label>Floor</label><input name=floor placeholder="e.g. 1st"></div><div><label>Amenities (comma separated)</label><input name=amenities placeholder="AC, TV, WiFi"></div></div>
   <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save Room</button></div></form>`)},
- rEdit(d){const rm=S.rooms[d.id];if(!rm)return;modal(`<form data-f=room><h3>Edit Room ${esc(rm.number)}</h3><input type=hidden name=id value="${d.id}">
+ rEdit(d){const rm=(S.rooms||{})[d.id];if(!rm)return;modal(`<form data-f=room><h3>Edit Room ${esc(rm.number)}</h3><input type=hidden name=id value="${d.id}">
   <div class=g2><div><label>Room number *</label><input name=number value="${esc(rm.number)}" required></div><div><label>Type *</label><select name=type>${['Single','Double','Suite','Deluxe'].map(t=>`<option ${t===rm.type?'selected':''}>${t}</option>`).join('')}</select></div></div>
   <div class=g2><div><label>Rate per night (Rs) *</label><input name=rate type=number min=0 value="${rm.rate}" required></div><div><label>Capacity *</label><input name=capacity type=number min=1 value="${rm.capacity}" required></div></div>
   <div class=g2><div><label>Floor</label><input name=floor value="${esc(rm.floor||'')}"></div><div><label>Amenities (comma separated)</label><input name=amenities value="${esc(rm.amenities||'')}"></div></div>
   <div><label>Status</label><select name=status>${['available','occupied','cleaning','maintenance'].map(s=>`<option ${s===rm.status?'selected':''}>${s}</option>`).join('')}</select></div>
   <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save Changes</button></div></form>`)},
  rDel(d){if(!confirm('Delete this room? Bookings history will remain.'))return;run(async()=>{await remove(ref(db,`hotels/${S.hid}/rooms/${d.id}`));toast('Room deleted');return 1})},
- checkIn(d){const rm=S.rooms[d.id];if(!rm||rm.status!=='available')return toast('Room is not available','err');modal(`<form data-f=checkin><h3>Check In · Room ${esc(rm.number)} (${esc(rm.type)})</h3>
+ checkIn(d){const rm=(S.rooms||{})[d.id];if(!rm||rm.status!=='available')return toast('Room is not available','err');modal(`<form data-f=checkin><h3>Check In · Room ${esc(rm.number)} (${esc(rm.type)})</h3>
   <input type=hidden name=roomId value="${d.id}">
   <div class=g2><div><label>Guest name *</label><input name=guestName required></div><div><label>Phone *</label><input name=guestPhone type=tel required></div></div>
   <div class=g2><div><label>Adults *</label><input name=adults type=number min=1 value=1 required></div><div><label>Children</label><input name=children type=number min=0 value=0></div></div>
   <div class=g2><div><label>Check-in date *</label><input name=checkIn type=date value="${todayISO()}" required></div><div><label>Check-out date *</label><input name=checkOut type=date value="${new Date(Date.now()+DAY).toISOString().slice(0,10)}" required></div></div>
   <div class=g2><div><label>ID type *</label><select name=idType><option>Citizenship<option>Passport<option>Driving License<option>Voter ID</select></div><div><label>ID number *</label><input name=idNumber required></div></div>
   <div class=g2><div><label>Advance paid (Rs)</label><input name=advance type=number min=0 value=0></div><div><label>Advance method</label><select name=advM><option>Cash<option>Online</select></div></div>
-  <label>ID photo (max 2MB, camera or file)</label><input type=file name=idPhoto accept="image/*" capture="environment">
+  <label>ID photo (max 10MB, camera or file)</label><input type=file name=idPhoto accept="image/*" capture="environment">
   <label>Notes</label><textarea name=notes rows=2></textarea>
   <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class="btn g">Check In</button></div></form>`)},
- roomView(d){const rm=S.rooms[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking data not loaded, try again','err');
+ roomView(d){const rm=(S.rooms||{})[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking data not loaded, try again','err');
   const b=roomBreakdown(bk),adv=+bk.advance||0;
   modal(`<h3>Room ${esc(rm.number)} · ${esc(bk.guestName)}</h3>
   <div class=mu>${esc(bk.guestPhone)} · ${bk.adults} adults${bk.children?' · '+bk.children+' children':''}</div>
@@ -896,7 +917,7 @@ Object.assign(A,{
  hbPrev(d){const bk=(S.bk||{})[d.id];if(!bk)return toast('Booking not found','err');
   modal(`${hotelBill(bk,d.id,S.hotel,S.name)}<div class=row style="margin-top:14px;background:var(--cd);padding:12px;border-radius:12px"><button class="btn s" data-act=cm>Close</button><button class=btn data-act=bPrt data-id="${d.id}">Print invoice</button></div>`)},
  idView(d){const bk=(S.bk||{})[d.id];if(!bk)return toast('Booking not found','err');modal(`<h3>ID Verification</h3><div><b>Guest:</b> ${esc(bk.guestName)}</div><div><b>ID Type:</b> ${esc(bk.idType)}</div><div><b>ID Number:</b> ${esc(bk.idNumber)}</div>${bk.idPhotoUrl?`<div style="margin-top:12px"><img src="${esc(bk.idPhotoUrl)}" style="max-width:100%;border-radius:12px;border:1px solid var(--br)" referrerpolicy=no-referrer></div><div class=row style="margin-top:8px"><a class="btn sm s" href="${esc(bk.idPhotoUrl)}" target=_blank rel=noopener download>Download ID Photo</a></div>`:'<p class=mu>No ID photo uploaded</p>'}<div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button></div>`)},
- checkOut(d){const rm=S.rooms[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking not loaded','err');
+ checkOut(d){const rm=(S.rooms||{})[d.id];if(!rm||!rm.currentBookingId)return toast('No active booking','err');const bk=(S.bk||{})[rm.currentBookingId];if(!bk)return toast('Booking not loaded','err');
   const b=roomBreakdown(bk),adv=+bk.advance||0;
   modal(`<form data-f=checkout><h3>Check Out · Room ${esc(rm.number)}</h3><input type=hidden name=bookingId value="${rm.currentBookingId}">
   <div class=row><span>Room + room tax (${b.n} nights)</span><b>${Rs(b.roomWithTax)}</b></div>
@@ -910,7 +931,7 @@ Object.assign(A,{
   <label>Payment method (balance)</label><select name=pay><option>Cash<option>Online<option>Credit</option></select>
   <label>Notes</label><textarea name=notes rows=2></textarea>
   <div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class="btn g">Complete Check Out</button></div></form>`)},
- cleanDone(d){const rm=S.rooms[d.id];if(!rm)return;run(async()=>{await update(ref(db,`hotels/${S.hid}/rooms/${d.id}`),{status:'available'});await set(ref(db,`hotels/${S.hid}/housekeeping/${d.id}`),{lastCleaned:Date.now(),cleanedBy:S.name||S.role,notes:''});toast('Room marked clean');return 1})}
+ cleanDone(d){const rm=(S.rooms||{})[d.id];if(!rm)return;run(async()=>{await update(ref(db,`hotels/${S.hid}/rooms/${d.id}`),{status:'available'});await set(ref(db,`hotels/${S.hid}/housekeeping/${d.id}`),{lastCleaned:Date.now(),cleanedBy:S.name||S.role,notes:''});toast('Room marked clean');return 1})}
 });
 
 Object.assign(A,{
@@ -922,8 +943,8 @@ F.adv=d=>run(async()=>{const bk=(S.bk||{})[d.bookingId];if(!bk)throw Error('Book
  modal();toast('Advance recorded');return 1});
 
 F.room=(d,f)=>run(async()=>{const id=d.id||push(ref(db,`hotels/${S.hid}/rooms`)).key;
- const qrToken=S.rooms?.[id]?.qrToken||Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
- const room={number:d.number.trim(),type:d.type,rate:+d.rate,capacity:+d.capacity,floor:(d.floor||'').trim(),amenities:(d.amenities||'').trim(),status:d.status||'available',qrToken,currentBookingId:S.rooms?.[id]?.currentBookingId||null};
+ const qrToken=(S.rooms||{})[id]?.qrToken||Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');
+ const room={number:d.number.trim(),type:d.type,rate:+d.rate,capacity:+d.capacity,floor:(d.floor||'').trim(),amenities:(d.amenities||'').trim(),status:d.status||'available',qrToken,currentBookingId:(S.rooms||{})[id]?.currentBookingId||null};
  await set(ref(db,`hotels/${S.hid}/rooms/${id}`),room);modal();toast(d.id?'Room updated':'Room added');return 1});
 
 F.checkin=d=>run(async()=>{const room=(S.rooms||{})[d.roomId];if(!room||room.status!=='available')throw Error('Room is not available');
@@ -1030,12 +1051,14 @@ function hotelBill(bk,id,h,who){h=h||{};const room=Object.values(S.rooms||{}).fi
   <div class=lx-foot>We look forward to welcoming you again, ${esc(bk.guestName)}<small>Powered by Himal POS</small></div>
  </div>`}
 
-function bookings(){const h=S.hotel||{};
+/* ---------- Bookings (shared data, filter re-draws only the table) ---------- */
+function bookings(){
  $('#pg').innerHTML=`<div class=row><h2>Bookings</h2><div class=row><select id=bf style="width:auto;margin:0"><option>All<option>Checked-in<option>Checked-out<option>Cancelled</select><button class="btn s" data-act=bCsv>Export CSV</button></div></div><div class="card tw" style="margin-top:12px"><table id=ls></table></div>`;
- sub('hotels/'+S.hid+'/bookings',b=>{S.bk=b;
-  const f=$('#bf')?.value||'All',list=Object.entries(b).filter(([,x])=>f==='All'||x.status===f).sort((a,b)=>b[1].ts-a[1].ts);
+ const draw=()=>{if(!$('#ls'))return;const b=S.bk||{};
+  const f=$('#bf')?.value||'All',list=Object.entries(b).filter(([,x])=>f==='All'||x.status===f).sort((a,b)=>b[1].ts-a[1].ts).slice(0,300);
   $('#ls').innerHTML='<tr><th>Date<th>Room<th>Guest<th>Phone<th>Check-in<th>Check-out<th>Advance<th>Total<th>Status<th>Actions</tr>'+list.map(([id,x])=>`<tr>
-   <td>${new Date(x.ts).toLocaleDateString()}<td>${esc(x.roomNumber||'')}<td>${esc(x.guestName)}<td>${esc(x.guestPhone)}<td>${esc(x.checkIn)}<td>${esc(x.checkOut)}<td>${Mv(x.advance||0)}<td>${Mv(x.finalTotal||x.roomTotal||0)}<td><span class="bd ${x.status==='checked-in'?'wa':x.status==='checked-out'?'ok':'er'}">${x.status}</span><td><span class=row style="flex-wrap:nowrap"><button class="btn sm" data-act=bEdit data-id="${id}">${ico(IC.edit)} Edit</button><button class="btn sm s" data-act=bView data-id="${id}">View</button><button class="btn sm s" data-act=hbPrev data-id="${id}">Invoice</button><button class="btn sm s" data-act=idView data-id="${id}">ID</button>${x.status==='checked-in'?`<button class="btn sm d" data-act=bCancel data-id="${id}">${ico(IC.cancel)} Cancel</button>`:''}</span></tr>`).join('')||'<tr><td colspan=10 class=mu>No bookings yet.'})}
+   <td>${new Date(x.ts).toLocaleDateString()}<td>${esc(x.roomNumber||'')}<td>${esc(x.guestName)}<td>${esc(x.guestPhone)}<td>${esc(x.checkIn)}<td>${esc(x.checkOut)}<td>${Mv(x.advance||0)}<td>${Mv(x.finalTotal||x.roomTotal||0)}<td><span class="bd ${x.status==='checked-in'?'wa':x.status==='checked-out'?'ok':'er'}">${x.status}</span><td><span class=row style="flex-wrap:nowrap"><button class="btn sm" data-act=bEdit data-id="${id}">${ico(IC.edit)} Edit</button><button class="btn sm s" data-act=bView data-id="${id}">View</button><button class="btn sm s" data-act=hbPrev data-id="${id}">Invoice</button><button class="btn sm s" data-act=idView data-id="${id}">ID</button>${x.status==='checked-in'?`<button class="btn sm d" data-act=bCancel data-id="${id}">${ico(IC.cancel)} Cancel</button>`:''}</span></tr>`).join('')||'<tr><td colspan=10 class=mu>No bookings yet.'};
+ S.pageDraw=draw;draw()}
 Object.assign(A,{
  bView(d){const bk=(S.bk||{})[d.id];if(!bk)return;const b=roomBreakdown(bk);modal(`<h3>Booking · ${esc(bk.guestName)}</h3><div>Room: ${esc(bk.roomNumber)}</div><div>Phone: ${esc(bk.guestPhone)}</div><div>ID: ${esc(bk.idType)} ${esc(bk.idNumber)}</div><div>Check-in: ${esc(bk.checkIn)} · Check-out: ${esc(bk.checkOut)}</div><div>Nights: ${b.n}</div><div>Room Total (incl. tax): ${Rs(b.roomWithTax)}</div><div>Food (incl. tax): ${Rs(b.foodWithTax)}</div><div>Extras (incl. tax): ${Rs(b.extrasWithTax)}</div><div>Advance: ${Rs(bk.advance||0)}</div><div>Final Total: ${Rs(bk.finalTotal||b.gross)}</div><div>Status: <span class="bd ${bk.status==='checked-in'?'wa':bk.status==='checked-out'?'ok':'er'}">${bk.status}</span></div><div class=row style="margin-top:12px"><button class="btn s" data-act=cm>Close</button><button class="btn sm" data-act=bEdit data-id="${d.id}">Edit</button><button class="btn sm s" data-act=idView data-id="${d.id}">View ID</button><button class="btn sm s" data-act=hbPrev data-id="${d.id}">Invoice</button>${bk.status==='checked-in'?`<button class="btn sm d" data-act=bCancel data-id="${d.id}">Cancel booking</button>`:''}</div>`)},
  bEdit(d){const bk=(S.bk||{})[d.id];if(!bk)return toast('Booking not found','err');
@@ -1070,20 +1093,22 @@ F.bedit=d=>run(async()=>{const bk=(S.bk||{})[d.bookingId];if(!bk)throw Error('Bo
  await update(ref(db,`hotels/${S.hid}/bookings/${d.bookingId}`),upd);
  modal();toast('Booking updated');return 1});
 
-function roomMenu(){const h=S.hotel||{};
+/* ---------- Room menu ---------- */
+function roomMenu(){
  $('#pg').innerHTML='<div class=row><h2>Room Menu</h2><button class=btn data-act=rmAdd>Add item</button></div><div class=card style="margin:12px 0"><form class=row data-f=rmCat style="margin-bottom:8px"><input name=name placeholder="New category" required style="flex:1;margin:0"><button class="btn s">Add category</button></form><div id=cl class=row style="justify-content:flex-start"></div></div><div id=ls class=mg></div>';
  sub('hotels/'+S.hid+'/roomCats',c=>{S.roomCats=c;$('#cl').innerHTML=Object.entries(c).map(([id,x])=>`<span class=bd style="font-size:12px;padding:4px 10px">${esc(x.name)} <a data-act=rmCatDel data-id=${id} style="cursor:pointer">×</a></span>`).join('')||'<small class=mu>No categories yet.</small>'});
  sub('hotels/'+S.hid+'/roomMenus',m=>{S.rm=m;$('#ls').innerHTML=Object.entries(m).map(([id,x])=>mcard(x,`<div class=ct><span class="bd ${x.avail===false?'er':'ok'}">${x.avail===false?'Hidden':'Available'}</span><div class=row style="margin-top:8px"><button class="btn sm s" data-act=rmTog data-id=${id}>${x.avail===false?'Show':'Hide'}</button><button class="btn sm s" data-act=rmEdit data-id=${id}>Edit</button><button class="btn sm d" data-act=rmDel data-id=${id}>Delete</button></div></div>`)).join('')||'<p class=mu>No room menu items yet.</p>'})}
 Object.assign(A,{
  rmAdd(){if(!Object.keys(S.roomCats||{}).length)return toast('Add a category first','err');modal(`<form data-f=roomItem><h3>Add Room Menu Item</h3><input type=hidden name=id value=""><label>Name</label><input name=name required><label>Category</label><select name=cat required>${Object.values(S.roomCats||{}).map(c=>`<option>${esc(c.name)}</option>`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 required></div><div style=flex:1><label>Discount</label><input name=disc type=number min=0></div></div><label>Photo URL</label><input name=img placeholder="https://…"><label style="display:block"><input type=checkbox name=avail checked style="width:auto;margin-right:6px">Available</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
- rmEdit(d){const x=S.rm[d.id];if(!x)return;modal(`<form data-f=roomItem><h3>Edit Item</h3><input type=hidden name=id value="${d.id}"><label>Name</label><input name=name value="${esc(x.name)}" required><label>Category</label><select name=cat>${Object.values(S.roomCats||{}).map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 value="${x.price}" required></div><div style=flex:1><label>Discount</label><input name=disc type=number min=0 value="${x.disc||''}"></div></div><label>Photo URL</label><input name=img value="${esc(x.img||'')}"><label style="display:block"><input type=checkbox name=avail ${x.avail!==false?'checked':''} style="width:auto;margin-right:6px">Available</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
+ rmEdit(d){const x=(S.rm||{})[d.id];if(!x)return;modal(`<form data-f=roomItem><h3>Edit Item</h3><input type=hidden name=id value="${d.id}"><label>Name</label><input name=name value="${esc(x.name)}" required><label>Category</label><select name=cat>${Object.values(S.roomCats||{}).map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 value="${x.price}" required></div><div style=flex:1><label>Discount</label><input name=disc type=number min=0 value="${x.disc||''}"></div></div><label>Photo URL</label><input name=img value="${esc(x.img||'')}"><label style="display:block"><input type=checkbox name=avail ${x.avail!==false?'checked':''} style="width:auto;margin-right:6px">Available</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
  rmDel:d=>confirm('Delete this room menu item?')&&run(()=>remove(ref(db,`hotels/${S.hid}/roomMenus/${d.id}`))),
- rmTog:d=>run(()=>update(ref(db,`hotels/${S.hid}/roomMenus/${d.id}`),{avail:S.rm[d.id].avail===false})),
+ rmTog:d=>run(()=>update(ref(db,`hotels/${S.hid}/roomMenus/${d.id}`),{avail:(S.rm||{})[d.id].avail===false})),
  rmCatDel:d=>confirm('Delete category?')&&run(()=>remove(ref(db,`hotels/${S.hid}/roomCats/${d.id}`)))
 });
 F.rmCat=(d,f)=>run(async()=>{await set(push(ref(db,`hotels/${S.hid}/roomCats`)),{name:d.name.trim()});f.reset();return 1});
 F.roomItem=d=>run(async()=>{const id=d.id||push(ref(db,`hotels/${S.hid}/roomMenus`)).key;await set(ref(db,`hotels/${S.hid}/roomMenus/${id}`),{name:d.name.trim(),cat:d.cat.trim()||'General',price:+d.price,disc:+d.disc||0,img:imgU(d.img),avail:!!d.avail});modal();toast(d.id?'Item updated':'Item added');return 1});
 
+/* ---------- Room service ordering ---------- */
 let RO={bkId:null,roomNo:'',cat:'All',cart:{}};
 Object.assign(A,{
  roomOrder(d){
@@ -1129,6 +1154,7 @@ async function roRender(){
  ct.innerHTML=`<div class=card><b>Room order cart</b>${ln.map(([id,q])=>`<div class=row><span>${q} × ${esc(menu[id].name)}</span><b>${Rs(pr(menu[id])*q)}</b></div>`).join('')||'<p class=mu>Empty</p>'}<div class=row style="margin-top:6px"><span class=mu>Service tax (${RSTX(S.hotel)}%)</span><span>${Rs(tx)}</span></div><div class=row style="margin-top:6px"><b>Total</b><b>${Rs(sb+tx)}</b></div><div class=row style="margin-top:10px"><button class="btn s" data-act=cm>Close</button><button class=btn data-act=roPlace ${sb?'':'disabled'}>Place Room Order</button></div></div>`;
 }
 
+/* ---------- Guest room QR ---------- */
 async function roomCust(u,hid,roomId,token){
  const [roomSnap,hotelSnap]=await Promise.all([get(ref(db,`hotels/${hid}/rooms/${roomId}`)),get(ref(db,'hotels/'+hid))]);
  if(!roomSnap.exists()||roomSnap.val().qrToken!==token||!hotelSnap.exists())
@@ -1159,30 +1185,13 @@ async function roomCust(u,hid,roomId,token){
  setTimeout(()=>{if(C.oid)track()},500);
 }
 
-/* Throttle: many realtime updates arrive together; redraw once per animation frame */
-const sched=f=>{if(!S._raf)S._raf=requestAnimationFrame(()=>{S._raf=0;f()})};
-function mergeRO(){S.ro={...(S.OO||{}),...incRows(S.II)};sched(()=>{S.rd&&S.rd();S.dd&&S.dd()})}
-const origRoute=route;
-route=async function(u){await origRoute(u);
- if(S.hid&&!S.bkSub){S.bkSub=onValue(ref(db,`hotels/${S.hid}/bookings`),s=>{S.bk=s.val()||{}},e=>console.warn('bookings sub error',e))}}
-
-const origShell=shell;
-shell=function(){origShell();
- if(S.hid&&!S.roomsSub){S.roomsSub=onValue(ref(db,`hotels/${S.hid}/rooms`),s=>{S.rooms=s.val()||{};sched(()=>{S.dd&&S.dd()})},e=>console.warn('rooms sub error',e))}
- if(S.hid&&!S.bkSub){S.bkSub=onValue(ref(db,`hotels/${S.hid}/bookings`),s=>{S.bk=s.val()||{}},e=>console.warn('bookings sub error',e))}
- if(S.hid&&!S.roSub){S.roSub=onValue(ref(db,'orders/'+S.hid),s=>{S.OO=s.val()||{};mergeRO()});S.incSub=onValue(ref(db,`hotels/${S.hid}/income`),s=>{S.II=s.val()||{};mergeRO()})}}
-
 track=function(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid}`,o=>{if(!C.oid||!o.status)return $('#trk').innerHTML='';
  if(o.status==='cancelled')return $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order was cancelled</b><span class="bd er">cancelled</span></div></div>`;
  const i=SS.indexOf(o.status);
  $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order · ${Rs(o.total)}</b><span class="bd ok">${o.status}</span></div><div class=steps style="margin-top:12px">${SS.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div></div>`})};
 
-const needsVerify=()=>false;
-function verifyScreen(u){modal();
- $('#app').innerHTML=`<div class=ax><div class=axc><h1 class=axh>Verify your email</h1><p class=axs>We sent a verification link to <b>${esc(u.email)}</b>. Open it, then press the button below. Check your spam folder too.</p><button class="btn axbtn" data-act=vCheck>I have verified, continue</button><button type=button class="btn s axbtn" data-act=vResend>Resend email</button><a href=# class=axlink data-act=vOut>Use a different account</a></div></div>`}
 Object.assign(A,{
- vCheck:()=>run(async()=>{const u=auth.currentUser;if(!u)throw Error('Please sign in again');await u.reload();if(!u.emailVerified)throw Error('Not verified yet. Open the link in your email first.');toast('Email verified');await route(u);return 1}),
- vResend:()=>run(async()=>{const u=auth.currentUser;if(!u)throw Error('Please sign in again');await sendEmailVerification(u);toast('Verification email sent again');return 1}),
+ vCheck:()=>run(async()=>{const u=auth.currentUser;if(!u)throw Error('Please sign in again');await route(u);return 1}),
  vOut:()=>signOut(auth)});
 
 console.log('Himal POS loaded with hotel management features');
