@@ -343,7 +343,7 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .lx-box h5,.lx-sec,.lx-t th,.lx-meta b,.lx-terms b{color:#14130f!important}
 .lx-sec,.lx-t th{border-color:#14130f!important}
 .lx-totals .l.due{background:#fff7e0!important;color:#14130f!important}
-</style><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap"></head><body>
+</style><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap"><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3.11.0/dist/email.min.js"></script><script>emailjs.init({publicKey:'JvFhe5xyJZUiS5k2b'});</script></head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -439,9 +439,19 @@ const idle=()=>{clearTimeout(IT);if(auth.currentUser&&!auth.currentUser.isAnonym
 let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<300&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false});
 onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
- if(u&&!u.isAnonymous){if(needsVerify(u))return verifyScreen(u);return run(()=>route(u))}
+ if(u&&!u.isAnonymous){if(needsVerify(u))return verifyScreen(u);return run(()=>gate(u))}
  if(u)return signOut(auth);
  login()});
+let PENDING=null;
+const DID=(()=>{try{let d=localStorage.getItem('did');if(!d){d=crypto.randomUUID();localStorage.setItem('did',d)}return d}catch{return 'nolocal'}})();
+const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))).val();
+async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});await emailjs.send('service_qdkkuus','template_2q8kkk7',{to_email:u.email,code});}
+async function verifyDeviceCode(u,input){const o=(await get(ref(db,`users/${u.uid}/otp`))).val();if(!o||Date.now()>o.exp)throw Error('Code expire bhayo. Login feri garnus.');if(o.tries>=3)throw Error('Dherai galat try. Login feri garnus.');if(await sha(String(input).trim()+u.uid)!==o.h){await update(ref(db,`users/${u.uid}/otp`),{tries:o.tries+1});throw Error('Code galat chha');}await set(ref(db,`users/${u.uid}/devices/${DID}`),{ts:Date.now()});await set(ref(db,`users/${u.uid}/otp`),null);}
+const devicePrompt=email=>modal(`<form data-f=devcode><h3>Verification code</h3><p class=mu style="margin-bottom:10px">Code pathaieko chha: <b>${esc(email)}</b>. 10 minute bhitra haalnus.</p><label>6-digit code</label><input name=code required inputmode=numeric pattern="[0-9]{6}" maxlength=6 autocomplete=one-time-code><div class=row><button type=button class="btn s" data-act=devcancel>Cancel</button><button type=button class="btn s" data-act=devresend>Resend code</button><button class=btn>Verify</button></div></form>`);
+A.devcancel=()=>{modal();signOut(auth)};
+A.devresend=()=>run(async()=>{await sendDeviceCode(PENDING);toast('New code sent');return 1});
+F.devcode=d=>run(async()=>{const u=PENDING;await verifyDeviceCode(u,d.code);await set(ref(db,`users/${u.uid}/verified`),true);PENDING=null;modal();await route(u);return 1});
+async function gate(u){if(!u.email.endsWith(SD)){const v=(await get(ref(db,`users/${u.uid}/verified`))).val();if(!v){PENDING=u;await sendDeviceCode(u);return devicePrompt(u.email)}if(!(await deviceKnown(u))){PENDING=u;await sendDeviceCode(u);return devicePrompt(u.email)}}return route(u)}
 async function route(u){S={uid:u.uid};
  if(u.email===OWNER)S.role='admin';
  else{const p=(await get(ref(db,'users/'+u.uid))).val();if(!p){await signOut(auth);throw Error('Account not found')}S.role=p.role;S.hid=p.hotelId;S.name=p.name||''}
@@ -481,7 +491,7 @@ F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Er
  try{const{user}=await createUserWithEmailAndPassword(auth,em,d.pw),hid=push(ref(db,'hotels')).key,now=Date.now();
  await set(ref(db,'hotels/'+hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:(d.wa||d.phone).trim(),address:d.address.trim(),pan:(d.pan||'').trim(),ownerUid:user.uid,email:em,created:now,expires:now+7*DAY,plan:'trial',vat:13,svc:10,roomTax:0,roomSvcTax:0,appUrl:location.origin+location.pathname});
  await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});
- await sendEmailVerification(user);REG=0;verifyScreen(user)}finally{REG=0}});
+ REG=0;await gate(user)}finally{REG=0}});
 
 Object.assign(A,{fgt(){modal(`<form data-f=fpw><h3>Reset password</h3><p class=mu style="margin-bottom:10px">Owner: apni registered email lekhnus. Reset link email ma aauchha.</p><label>Owner email</label><input name=id type=email required autocomplete=email><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Send reset link</button></div></form>`)}});
 F.fpw=d=>run(async()=>{const id=d.id.trim().toLowerCase();if(!id.includes('@')||id.endsWith(SD))throw Error('Staff ko password owner le reset garne ho. Owner sanga kura garnus.');try{await sendPasswordResetEmail(auth,id)}catch(e){if(e.code!=='auth/user-not-found')throw e}modal();toast('If this email is registered, a reset link was sent. Check spam too.');return 1});
@@ -1096,7 +1106,7 @@ track=function(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid
  const i=SS.indexOf(o.status);
  $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order · ${Rs(o.total)}</b><span class="bd ok">${o.status}</span></div><div class=steps style="margin-top:12px">${SS.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div></div>`})};
 
-const needsVerify=u=>!u.emailVerified&&u.email!==OWNER&&!String(u.email||'').endsWith(SD);
+const needsVerify=()=>false;
 function verifyScreen(u){modal();
  $('#app').innerHTML=`<div class=ax><div class=axc><h1 class=axh>Verify your email</h1><p class=axs>We sent a verification link to <b>${esc(u.email)}</b>. Open it, then press the button below. Check your spam folder too.</p><button class="btn axbtn" data-act=vCheck>I have verified, continue</button><button type=button class="btn s axbtn" data-act=vResend>Resend email</button><a href=# class=axlink data-act=vOut>Use a different account</a></div></div>`}
 Object.assign(A,{
