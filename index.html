@@ -343,7 +343,7 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .lx-box h5,.lx-sec,.lx-t th,.lx-meta b,.lx-terms b{color:#14130f!important}
 .lx-sec,.lx-t th{border-color:#14130f!important}
 .lx-totals .l.due{background:#fff7e0!important;color:#14130f!important}
-</style><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap"><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3.11.0/dist/email.min.js"></script><script>emailjs.init({publicKey:'le4U1nXEOomWNvZsl'});</script></head><body>
+</style><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap"><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script><script>emailjs.init('le4U1nXEOomWNvZsl');</script></head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -445,14 +445,19 @@ onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
 let PENDING=null;
 const DID=(()=>{try{let d=localStorage.getItem('did');if(!d){d=crypto.randomUUID();localStorage.setItem('did',d)}return d}catch{return 'nolocal'}})();
 const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))).val();
-async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});try{await emailjs.send('service_4d9rlai','template_9yw1l8s',{to_email:u.email,code})}catch(e){throw Error('Code email pathaune mildaina: '+(e&&(e.text||e.message))||'EmailJS error')}}
+async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});try{await emailjs.send('service_4d9rlai','template_9yw1l8s',{to_email:u.email,code},'le4U1nXEOomWNvZsl')}catch(e){throw Error('Code email pathaune mildaina: '+(e&&(e.text||e.message))||'EmailJS error')}}
 async function sendOrOut(u){try{await sendDeviceCode(u)}catch(e){await signOut(auth);throw e}}
 async function verifyDeviceCode(u,input){const o=(await get(ref(db,`users/${u.uid}/otp`))).val();if(!o||Date.now()>o.exp)throw Error('Code expire bhayo. Login feri garnus.');if(o.tries>=3)throw Error('Dherai galat try. Login feri garnus.');if(await sha(String(input).trim()+u.uid)!==o.h){await update(ref(db,`users/${u.uid}/otp`),{tries:o.tries+1});throw Error('Code galat chha');}await set(ref(db,`users/${u.uid}/devices/${DID}`),{ts:Date.now()});await set(ref(db,`users/${u.uid}/otp`),null);}
 const devicePrompt=email=>modal(`<form data-f=devcode><h3>Verification code</h3><p class=mu style="margin-bottom:10px">Code pathaieko chha: <b>${esc(email)}</b>. 10 minute bhitra haalnus.</p><label>6-digit code</label><input name=code required inputmode=numeric pattern="[0-9]{6}" maxlength=6 autocomplete=one-time-code><div class=row><button type=button class="btn s" data-act=devcancel>Cancel</button><button type=button class="btn s" data-act=devresend>Resend code</button><button class=btn>Verify</button></div></form>`);
 A.devcancel=()=>{modal();signOut(auth)};
 A.devresend=()=>run(async()=>{await sendDeviceCode(PENDING);toast('New code sent');return 1});
 F.devcode=d=>run(async()=>{const u=PENDING;await verifyDeviceCode(u,d.code);await set(ref(db,`users/${u.uid}/verified`),true);PENDING=null;modal();await route(u);return 1});
-async function gate(u){if(!u.email.endsWith(SD)){const v=(await get(ref(db,`users/${u.uid}/verified`))).val();if(!v){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}if(!(await deviceKnown(u))){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}}return route(u)}
+async function gate(u){
+  // Staff accounts (@staff.himalpos.com) cannot receive the code email, so they skip OTP
+  if(u.email.endsWith(SD)) return route(u);
+  if(!(await deviceKnown(u))){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}
+  return route(u)
+}
 async function route(u){S={uid:u.uid};
  if(u.email===OWNER)S.role='admin';
  else{const p=(await get(ref(db,'users/'+u.uid))).val();if(!p){await signOut(auth);throw Error('Account not found')}S.role=p.role;S.hid=p.hotelId;S.name=p.name||''}
