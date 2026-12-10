@@ -483,7 +483,8 @@ async function gate(u){
 async function route(u){S={uid:u.uid};
  if(u.email===OWNER)S.role='admin';
  else{const p=(await get(ref(db,'users/'+u.uid))).val();if(!p){await signOut(auth);throw Error('Account not found')}S.role=p.role;S.hid=p.hotelId;S.name=p.name||''}
- S.page=ACC[S.role][0];
+ const acc=ACC[S.role]||[];
+ S.page=acc[0];
  if(S.hid)sub('hotels/'+S.hid,h=>{S.hotel=h;const lk=Date.now()>h.expires;if(S.locked!==lk){S.locked=lk;shell()}},1);else shell();
  idle()}
 
@@ -522,7 +523,7 @@ F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Er
 
 Object.assign(A,{fgt(){modal(`<form data-f=fpw><h3>Reset password</h3><p class=mu style="margin-bottom:10px">Owner: apni registered email lekhnus. Reset link email ma aauchha.</p><label>Owner email</label><input name=id type=email required autocomplete=email><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Send reset link</button></div></form>`)}});
 F.fpw=d=>run(async()=>{const id=d.id.trim().toLowerCase();if(!id.includes('@')||id.endsWith(SD))throw Error('Staff ko password owner le reset garne ho. Owner sanga kura garnus.');try{await sendPasswordResetEmail(auth,id)}catch(e){if(e.code!=='auth/user-not-found')throw e}modal();toast('If this email is registered, a reset link was sent. Check spam too.');return 1});
-function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):ACC[S.role];if(!tabs.includes(S.page))S.page=tabs[0];
+function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):(ACC[S.role]||[]);if(!tabs.includes(S.page))S.page=tabs[0];
  $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;go()}
 const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h3>Subscription expired</h3><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
 const MARK=`<img class=logo-img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy=no-referrer>`;
@@ -565,7 +566,7 @@ function pdfBuild(a,k){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Erro
  ttl=k==='t'?"Today's":k==='y'?"Yesterday's":'Last 7 Days',
  rng=k==='w'?fd(lo)+' - '+fd(t)+' '+new Date(t).getFullYear():new Date(lo).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}),
  s=sum(a,lo,hi),tp=top(a,lo,hi,8),ls=a.filter(x=>x.ts>=lo&&x.ts<hi&&live(x)).sort((x,y)=>x.ts-y.ts),
- who=(S.name||'Manager')+' ('+S.role[0].toUpperCase()+S.role.slice(1)+')',
+ who=(S.name||'Manager')+' ('+(S.role||'')[0]?.toUpperCase()+(S.role||'').slice(1)+')',
  doc=new J({unit:'mm',format:'a4'}),M=15,R=195;let y=0,z=0;
  const tx=(v,x,yy,o)=>doc.text(String(v),x,yy,o),
  chk=n=>{if(y+n>278){doc.addPage();y=18}},
@@ -604,9 +605,9 @@ Object.assign(A,{plansM(){const s=S.d.set,p=plans(s);modal(`<form data-f=plans><
  rej:d=>run(async()=>{await set(ref(db,`payments/${d.h}/${d.id}/status`),'rejected');return 1})});
 F.plans=d=>run(async()=>{await set(ref(db,'settings'),{plans:{m:+d.m,h:+d.h,y:+d.y},pay:d.pay,payQr:(d.payQr||'').trim()});modal();toast('Saved');return 1});
 
-/* ---------- Professional dashboard (rewritten, same data sources) ---------- */
+/* ---------- Professional dashboard ---------- */
 function dash(){const h=S.hotel||{};
- $('#pg').innerHTML=`<div class=dhead><div><h2>Dashboard</h2><small class=mu id=dsub></small></div><div class=row><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div></div>${h.plan==='trial'?`<div class=dtrial>Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=kpi class=kpis></div><div class=dgrid><div class="card dspan2"><div class=row><h3>Sales · last 7 days</h3><small class=mu id=wk></small></div><div id=ch></div></div><div class=card><h3>Payment mix · today</h3><div id=pm></div></div><div class=card><h3>Cash & bank · last 7 days</h3><div id=cb></div></div><div class=card><h3>Top items · today</h3><div id=tp></div></div><div class="card dspan2"><div class=row><h3>Live orders</h3><small class=mu id=lv></small></div><div id=lo></div></div><div class=card><h3>Rooms & tables</h3><div id=occ></div></div></div>`;
+ $('#pg').innerHTML=`<div class=dhead><div><h2>Dashboard</h2><small class=mu id=dsub></small></div><div class=row><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div></div>${h.plan==='trial'?`<div class=dtrial>Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=kpi class=kpis></div><div class=dgrid><div class="card dspan2"><div class=row><h3>Sales · last 7 days</h3><small class=mu id=wk></small></div><div id=ch></div></div><div class=card><h3>Payment mix · today</h3><div id=dpm></div></div><div class=card><h3>Cash & bank · last 7 days</h3><div id=cb></div></div><div class=card><h3>Top items · today</h3><div id=tp></div></div><div class="card dspan2"><div class=row><h3>Live orders</h3><small class=mu id=lv></small></div><div id=lo></div></div><div class=card><h3>Rooms & tables</h3><div id=occ></div></div></div>`;
 
  const draw=()=>{
   if(!$('#kpi'))return;
@@ -614,16 +615,16 @@ function dash(){const h=S.hotel||{};
    ri=roomIncome(t,t+DAY),avg=td.n?td.sales/td.n:0,
    OO=Object.entries(S.OO||{}),
    pendArr=OO.filter(([,x])=>x.ts>=t&&x.status==='pending'),
-   live=OO.filter(([,x])=>['pending','accepted','preparing','ready'].includes(x.status)).sort((x,y)=>y[1].ts-x[1].ts),
+   liveOrd=OO.filter(([,x])=>['pending','accepted','preparing','ready'].includes(x.status)).sort((x,y)=>y[1].ts-x[1].ts),
    tblOpen=new Set(OO.filter(([,x])=>!x.pay&&x.status!=='cancelled'&&x.type!=='room-service').map(([,x])=>x.table)).size,
    tblTotal=Object.keys(S.tbl||{}).length,
-   rv=Object.values(S.rooms||{}),rs=roomStats(S.rooms);
+   rs=roomStats(S.rooms);
   beepChk(pendArr.length);
   $('#dsub').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'});
-  const dl=(c,p)=>{if(HID()||!p&&p!==0)return '';const d=p;return `<span class="dl ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% vs yesterday</span>`};
   const delta=yd.sales?((td.sales-yd.sales)/yd.sales*100):null;
+  const dl=d=>d===null||HID()?'<small class=mu>No comparison</small>':`<span class="dl ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% vs yesterday</span>`;
   const K=[
-   ["Today's sales",Mv(td.sales),delta===null?'':dl(0,delta)],
+   ["Today's sales",Mv(td.sales),dl(delta)],
    ['Room income today',Mv(ri),'<small class=mu>Check-outs & advances</small>'],
    ["Today's orders",td.n,`<small class=mu>${pendArr.length} pending now</small>`],
    ['Avg. bill',Mv(avg),'<small class=mu>Per paid order</small>'],
@@ -637,7 +638,7 @@ function dash(){const h=S.hotel||{};
   $('#ch').innerHTML=`<div class=bars>${days.map(x=>`<div title="${esc(x.l)}: ${Mv(x.v)}" class="${x.today?'today':''}"><i style="height:${Math.round(x.v/mx*100)}%"></i>${x.l}<br><b>${HID()?'•••':Math.round(x.v)}</b></div>`).join('')}</div>`;
 
   const mix=[['Cash',td.cash,'#16a34a'],['Online / Bank',td.online,'#2563eb'],['Unpaid',td.unpaid,'#dc2626']],mt=mix.reduce((s,x)=>s+x[1],0)||1;
-  $('#pm').innerHTML=mix.map(([k,v,c])=>`<div class=mrow><div class=row><span><span class=dot style="background:${c}"></span>${k}</span><b>${Mv(v)}</b></div><div class=mtrack><i style="width:${Math.round(v/mt*100)}%;background:${c}"></i></div></div>`).join('')+`<small class=mu>${td.n} order(s) today</small>`;
+  $('#dpm').innerHTML=mix.map(([k,v,c])=>`<div class=mrow><div class=row><span><span class=dot style="background:${c}"></span>${k}</span><b>${Mv(v)}</b></div><div class=mtrack><i style="width:${Math.round(v/mt*100)}%;background:${c}"></i></div></div>`).join('')+`<small class=mu>${td.n} order(s) today</small>`;
 
   const cbT=(wk.cash+wk.online)||1;
   $('#cb').innerHTML=`<div class=cbbig>${Mv(wk.cash+wk.online)}</div><small class=mu>Received in last 7 days</small><div class=mtrack style="margin:12px 0"><i style="width:${Math.round(wk.cash/cbT*100)}%;background:#16a34a"></i><i style="width:${Math.round(wk.online/cbT*100)}%;background:#2563eb"></i></div><div class=row><span><span class=dot style="background:#16a34a"></span>Cash ${Mv(wk.cash)}</span><span><span class=dot style="background:#2563eb"></span>Bank/Online ${Mv(wk.online)}</span></div><div class=mu style="margin-top:8px;font-size:12px">Unpaid: ${Mv(wk.unpaid)} · Room income: ${Mv(roomIncome(t-6*DAY,t+DAY))}</div>`;
@@ -645,12 +646,13 @@ function dash(){const h=S.hotel||{};
   const tp=top(a,t,t+DAY,6),tpMax=Math.max(1,...tp.map(([,r])=>r.q));
   $('#tp').innerHTML=tp.length?tp.map(([n,r])=>`<div class=dbar><span>${esc(n)}</span><b>${r.q} pcs</b><div class=tr><i style="width:${Math.round(r.q/tpMax*100)}%"></i></div></div><div class=mu style="font-size:12px;margin:-4px 0 6px">${Mv(r.v)}</div>`).join(''):'<div class=empty>No sales yet today.</div>';
 
-  $('#lv').textContent=live.length+' active';
-  $('#lo').innerHTML=live.length?`<div class=tw><table class=dtw><tr><th>Table<th>Items<th>Total<th>Status<th></tr>${live.slice(0,8).map(([id,x])=>`<tr><td><b>${esc(x.table)}</b><td>${(x.items||[]).reduce((s,i)=>s+(+i.qty||0),0)}<td>${Mv(tot(x))}<td><span class="bd ${x.status==='ready'?'ok':x.status==='pending'?'wa':''}">${x.status}</span><td>${NX[x.status]?`<button class="btn sm s" data-act=adv data-id=${id} data-s=${x.status}>${NL[x.status]}</button>`:''}`).join('')}</table></div>`:'<div class=empty>No live orders right now.</div>';
+  $('#lv').textContent=liveOrd.length+' active';
+  $('#lo').innerHTML=liveOrd.length?`<div class=tw><table class=dtw><tr><th>Table<th>Items<th>Total<th>Status<th></tr>${liveOrd.slice(0,8).map(([id,x])=>`<tr><td><b>${esc(x.table)}</b><td>${(x.items||[]).reduce((s,i)=>s+(+i.qty||0),0)}<td>${Mv(tot(x))}<td><span class="bd ${x.status==='ready'?'ok':x.status==='pending'?'wa':''}">${x.status}</span><td>${NX[x.status]?`<button class="btn sm s" data-act=adv data-id=${id} data-s=${x.status}>${NL[x.status]}</button>`:''}`).join('')}</table></div>`:'<div class=empty>No live orders right now.</div>';
 
   $('#occ').innerHTML=`<div class=occ><div><b>${tblOpen}/${tblTotal}</b><small class=mu>Tables occupied</small></div><div><b>${rs.o}/${rs.t}</b><small class=mu>Rooms occupied</small></div></div><div class=dbar><span>Rooms available</span><b>${rs.a}</b></div><div class=dbar><span>Rooms cleaning</span><b>${rs.c}</b></div><div class=dbar><span>Rooms maintenance</span><b>${rs.m}</b></div>`;
  };
- S.dd=draw;draw()}
+ const safeDraw=()=>{try{draw()}catch(e){console.error('Dashboard:',e);const k=$('#kpi');if(k)k.innerHTML=`<div class="card empty">Dashboard error: ${esc(e.message)} (F12 console herau)</div>`}};
+ S.dd=safeDraw;safeDraw()}
 
 function menu(){$('#pg').innerHTML='<div class=row><h2>Menu</h2><button class=btn data-act=mEdit>Add item</button></div><div class=card style="margin:12px 0"><form class=row data-f=cat style="margin-bottom:8px"><input name=name placeholder="New category (e.g. Starters, Drinks)" required style="flex:1;margin:0"><button class="btn s">Add category</button></form><div id=cl class=row style="justify-content:flex-start"></div></div><div id=ls class=mg></div>';
  sub('categories/'+S.hid,c=>{S.cats=c;$('#cl').innerHTML=Object.entries(c).map(([id,x])=>`<span class=bd style="font-size:12px;padding:4px 10px">${esc(x.name)} <a data-act=cDel data-id=${id} style="cursor:pointer">×</a></span>`).join('')||'<small class=mu>No categories yet.</small>'});
