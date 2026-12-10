@@ -1,356 +1,62 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>HIMAL : POS | by Nabin Khanal</title>
-<meta name="description" content="HIMAL : POS by Nabin Khanal (Digital with Nabin). Restaurant, cafe ra hotel ko lagi POS: QR table order, kitchen display, live reports.">
-<meta name="author" content="Nabin Khanal">
+<title>HIMAL : POS | Test Login</title>
 <link rel="icon" href="https://imgsharehub.com/i/t3ruwtyx.webp">
-
-<!-- EmailJS SDK v4 (Updated) -->
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script>
-  // EmailJS Initialization (v4 syntax)
-  emailjs.init('le4U1nXEOomWNvZsl');
-</script>
-
 <style>
-:root{--bg:#f6f5f2;--cd:#fff;--tx:#14130f;--mu:#77736a;--br:#e7e4dd;--pr:#14130f;--btx:#fff;--ac:#f5b335;--ok:#15803d;--er:#b91c1c;--wa:#b45309}
-[data-theme=dark]{--bg:#0b0b0b;--cd:#141414;--tx:#f5f5f5;--mu:#8a8a8a;--br:#262626;--pr:#f5b335;--btx:#111}
+:root{--bg:#0b0b0b;--cd:#121212;--tx:#f5f5f5;--mu:#8a8a8a;--br:#262626;--pr:#f5b335;--btx:#111;--er:#b91c1c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{touch-action:manipulation;-ms-touch-action:manipulation}
-body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);transition:background .2s;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
-input,textarea,select,.rc,.lx,.hb,pre,td,th,.tw{-webkit-user-select:text;user-select:text}
-h2,h3{margin-bottom:4px}.mu{color:var(--mu)}button,input,select,textarea{font:inherit;color:inherit}
-.card{background:var(--cd);border:1px solid var(--br);border-radius:14px;padding:16px;box-shadow:0 1px 3px #0001}
-.btn{background:var(--pr);color:var(--btx);border:0;border-radius:9px;padding:9px 15px;cursor:pointer;font-weight:600;transition:.15s}.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--br)}.btn.d{background:var(--er)}.btn.g{background:var(--ok)}.btn.sm{padding:4px 10px;font-size:12px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--br);border-radius:9px;padding:9px 11px;margin:4px 0 10px;outline:0}input:focus,select:focus,textarea:focus{border-color:var(--pr)}
-label{font-size:12px;color:var(--mu);font-weight:600}
-.shell{display:flex;min-height:100vh}.side{width:215px;background:var(--cd);border-right:1px solid var(--br);padding:14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}.side a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:600;white-space:nowrap}.side a:hover{background:var(--bg)}.side a.on{background:var(--pr);color:var(--btx)}
-.main{flex:1;padding:22px;min-width:0}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.stat b{font-size:24px;display:block}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}.col{display:grid;gap:10px;align-content:start}.tw{overflow-x:auto}
-.bd{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#f5b33526;color:var(--tx);text-transform:capitalize}.bd.ok{background:#16a34a26;color:var(--ok)}.bd.er{background:#dc262626;color:var(--er)}.bd.wa{background:#d9770626;color:var(--wa)}
-table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--br);text-align:left}th{color:var(--mu);font-size:12px}
-.steps{display:flex;gap:4px}.steps span{flex:1;text-align:center;font-size:11px;color:var(--mu);border-top:4px solid var(--br);padding-top:6px;text-transform:capitalize}.steps span.on{color:var(--ok);border-color:var(--ok);font-weight:700}
-#md{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:50;overflow:auto}#md.on{display:grid}#md .card{width:min(440px,100%);animation:up .2s}
-#md .card.wide{width:min(820px,100%)}
-#md .card:has(.lx){width:min(860px,100%);padding:0;background:transparent;border:0;box-shadow:none}
-#toasts{position:fixed;right:14px;bottom:14px;z-index:99;display:grid;gap:8px}.toast{background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;animation:up .25s;max-width:300px}.toast.err{background:var(--er);color:#fff}
-#ld{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:100}#ld.on{display:grid}#ld i{width:38px;height:38px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
-@keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
-#cn{position:fixed;left:12px;bottom:12px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--cd);border:1px solid var(--br);z-index:60;display:none}
-.mg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.mi{padding:0;overflow:hidden;display:flex;flex-direction:column}.mb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}.mb .ct{margin-top:auto;padding-top:8px}
-.ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#e6e1d0,#cbd5e1)}[data-theme=dark] .ph{background:linear-gradient(135deg,#35331f,#1b2238)}.ph:before{content:"🍽️";opacity:.5}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.qb{background:#fff;padding:12px;border-radius:12px;display:inline-block;line-height:0}
-.rc{background:#fff;color:#111;font:12.5px/1.5 "Courier New",ui-monospace,monospace;padding:16px 14px;max-width:340px;margin:0 auto 14px;border-radius:6px;box-shadow:0 2px 12px #0003}.rc .c{text-align:center}.rc .rn{display:block;font:700 19px/1.25 Inter,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}.rc .t{font-weight:700;letter-spacing:5px;margin:4px 0}.rc .hr{border-top:1px dashed #111;margin:7px 0}.rc .kv{display:flex;justify-content:space-between;gap:8px}.rc .gt{border-top:2px solid #111;border-bottom:2px solid #111;padding:5px 0;margin:6px 0;font-size:15px;font-weight:700}.rc table{width:100%}.rc td,.rc th{padding:2px 0;border:0;text-align:right;color:#111;font-size:inherit;font-weight:inherit;vertical-align:top}.rc th{border-bottom:1px solid #111}.rc .n{text-align:left;width:46%}.rc .ft{text-align:center;font-size:11px;margin-top:6px}
-
-/* ---- New login / register page ---- */
+body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+input,button{font:inherit;color:inherit}
 .ax{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(900px 500px at 50% -10%,#ffffff14,transparent),#0a0a0a}
 .axc{width:100%;max-width:400px;background:#121212;border:1px solid #262626;border-radius:24px;padding:30px 26px;box-shadow:inset 0 3px 0 #f5b335,0 30px 80px #000a;text-align:center}
 .axc.wide{max-width:520px}
 .axl{display:grid;place-items:center;margin:0 auto 14px;width:76px;height:76px;border-radius:22px;background:#111;border:1px solid #333;box-shadow:0 10px 30px #0004}
-.axl svg{width:44px;height:44px}
-.axl .logo-img{width:56px;height:56px}
-.axh{font-size:24px;font-weight:800;letter-spacing:.3px;margin:0}
+.axl img{width:56px;height:56px;object-fit:contain;filter:brightness(0) invert(1)}
+.axh{font-size:24px;font-weight:800;letter-spacing:.3px;margin:0;font-family:Georgia,'Times New Roman',serif;color:#f5f5f5}
 .axs{color:var(--mu);font-size:14px;margin:6px 0 22px}
 .axf{text-align:left}
-.axf label{display:block;margin-top:12px}
-.axf input{height:48px;font-size:16px;margin:6px 0 0;border-radius:12px;padding:0 14px}
-.axpw{position:relative}
-.axpw input{padding-right:76px}
-.axshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;height:36px;padding:0 12px;border:0;border-radius:9px;background:var(--cd);color:var(--pr);font-weight:700;font-size:13px;width:auto;cursor:pointer}
-.axbtn{width:100%;height:50px;margin-top:20px;border-radius:14px;font-size:16px}
-.axlink{display:block;margin-top:18px;color:var(--pr);font-weight:700;text-decoration:none;font-size:14px}
-.axfoot{margin-top:14px;font-size:11px;color:var(--mu)}
+.axf label{display:block;margin-top:12px;font-size:12px;color:#8a8a8a;font-weight:600}
+.axf input{width:100%;height:48px;font-size:16px;margin:6px 0 0;border-radius:12px;padding:0 14px;background:#1c1c1c;border:1px solid #333;color:#f5f5f5;outline:0}
+.axf input:focus{border-color:var(--pr)}
+.axbtn{width:100%;height:50px;margin-top:20px;border-radius:14px;font-size:16px;font-weight:700;border:0;cursor:pointer;background:#f5f5f5;color:#0a0a0a;transition:opacity .2s}
+.axbtn:hover{opacity:0.9}
+.axbtn:disabled{opacity:0.5;cursor:not-allowed}
+.axlink{display:block;margin-top:18px;color:#f5f5f5;font-weight:700;text-decoration:none;font-size:14px;cursor:pointer}
+.axlink:hover{text-decoration:underline}
+.axfoot{margin-top:20px;font-size:11px;color:var(--mu);letter-spacing:1px}
+.axbrandb{margin-top:26px;padding-top:16px;border-top:1px solid #2a2a2a;text-align:center;display:flex;flex-direction:column;gap:5px}
+.axbrandb b{font-size:15px;letter-spacing:4px;color:#f5f5f5;font-family:Georgia,serif;font-weight:600}
+.axbrandb span{font-size:11px;letter-spacing:2px;color:#8a8a8a;text-transform:uppercase}
 .axrow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:480px){.axrow{grid-template-columns:1fr}.axc{padding:24px 20px;border-radius:20px}}
-
-.dg2{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.bars{display:flex;gap:8px;align-items:flex-end;height:160px;margin-top:10px}.bars>div{flex:1;text-align:center;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:var(--pr);border-radius:5px 5px 0 0;min-height:2px}
-.wab{background:#25d366;color:#fff}
-.alert{background:var(--er);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;animation:bl 1s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.tc{background:var(--cd);border:2px solid var(--br);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:180px;box-shadow:0 1px 3px #0001;transition:.2s}
-.tc.free{border-style:dashed;opacity:.85}
-.tc .tn{font-size:18px}
-.tc .tt{font-size:26px;font-weight:800}
-.tc.billreq{border-color:var(--er);animation:glow 1s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 #dc262666}50%{box-shadow:0 0 18px 4px #dc262699}}
-.bd.blink{background:var(--er);color:#fff;animation:bl 1s ease-in-out infinite}
-.rdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--er);box-shadow:0 0 0 0 #dc2626;animation:pulse 1s ease-in-out infinite;margin-right:6px;vertical-align:middle}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #dc262699}70%{box-shadow:0 0 0 10px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
-
-/* ---- luxury hotel invoice ---- */
-.lx{max-width:840px;margin:0 auto;background:#fffdf8;color:#1c1917;font-family:Georgia,'Times New Roman',serif;border:1px solid #c9a646;box-shadow:0 14px 50px #1a1a1459;position:relative;overflow:hidden;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.lx:before{content:"";position:absolute;inset:7px;border:1px solid #d4af3766;pointer-events:none}
-.lx-head{background:linear-gradient(135deg,#0b1224,#1e293b);color:#f5e6b3;padding:30px 38px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.lx-brand{font-size:34px;letter-spacing:5px;text-transform:uppercase;color:#f5d67a;font-weight:600;line-height:1.15}
-.lx-tag{font:600 10px Inter,system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#cbd5e1;margin-top:4px}
-.lx-addr{font:12px/1.6 Inter,system-ui,sans-serif;color:#cbd5e1;margin-top:6px}
-.lx-title{font:500 18px Georgia,serif;letter-spacing:6px;color:#f5d67a;margin-top:12px;border-top:1px solid #d4af3766;padding-top:10px;width:100%}
-.lx-gold{height:4px;background:linear-gradient(90deg,#b8912f,#f5d67a,#b8912f)}
-.lx-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;padding:12px 38px;background:#fffbef;border-bottom:1px solid #e7d7a6;font:12px Inter,system-ui,sans-serif;color:#57534e}
-.lx-meta b{color:#7c5e12}
-.lx-body{padding:24px 38px 30px}
-.lx-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:6px}
-.lx-box{border:1px solid #e7d7a6;background:#fffbef;border-radius:6px;padding:14px 16px}
-.lx-box h5{margin:0 0 8px;font:600 10px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9a7b1f}
-.lx-box p{margin:3px 0;font-size:14px}
-.lx-sec{font:600 11px Inter,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9a7b1f;margin:20px 0 6px;border-bottom:1px solid #e7d7a6;padding-bottom:5px}
-.lx-t{width:100%;border-collapse:collapse;font-size:14px}
-.lx-t th{font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#7c5e12;text-align:left;padding:8px 6px;border-bottom:2px solid #c9a646}
-.lx-t td{padding:9px 6px;border-bottom:1px solid #f1e6c4;vertical-align:top}
-.lx-t .r{text-align:right}.lx-t .c{text-align:center}
-.lx-t small{display:block;color:#78716c;font-size:12px;font-style:italic}
-.lx-t .lx-sub td{padding:2px 6px 8px 22px;font-size:12.5px;color:#57534e;border-bottom:1px solid #f1e6c4}
-.lx-row{display:grid;grid-template-columns:1fr 300px;gap:26px;margin-top:22px;align-items:start}
-.lx-terms{font:12px/1.65 Inter,system-ui,sans-serif;color:#57534e}
-.lx-terms b{color:#7c5e12}
-.lx-stamp{display:inline-grid;place-items:center;width:118px;height:118px;border:3px double #15803d;border-radius:50%;color:#15803d;font:700 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:1.5px;text-align:center;transform:rotate(-12deg);margin-top:16px;padding:8px}
-.lx-stamp.due{color:#b45309;border-color:#b45309}
-.lx-totals{border:1px solid #c9a646;border-radius:8px;overflow:hidden;font:14px Inter,system-ui,sans-serif}
-.lx-totals .l{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid #f1e6c4;color:#44403c}
-.lx-totals .l.gd{background:#0b1224;color:#f5d67a;font-weight:700;font-size:16px;border:0;padding:12px 14px}
-.lx-totals .l.ok{color:#15803d}
-.lx-totals .l.due{background:#fef3c7;font-weight:700;color:#7c2d12;border-bottom:0}
-.lx-totals small{display:block;font-size:11px;color:#78716c}
-.lx-sign{display:flex;justify-content:space-between;margin-top:40px;font:12px Inter,system-ui,sans-serif;color:#57534e;gap:30px}
-.lx-sign div{border-top:1px solid #78716c;padding-top:6px;width:210px;text-align:center}
-.lx-foot{background:#0b1224;color:#f5d67a;text-align:center;padding:14px 20px;font:13px Georgia,serif;letter-spacing:1px}
-.lx-foot small{display:block;color:#cbd5e1;font:11px Inter,system-ui,sans-serif;letter-spacing:.5px;margin-top:4px}
-
-#pb{display:none}
-@media print{
- html,body{margin:0!important;padding:0!important;background:#fff!important}
- body>*:not(#pb){display:none!important}
- #pb{display:block!important}
- #pb .rc{box-shadow:none;max-width:none;width:72mm;margin:0 auto;padding:2mm 0;border-radius:0}
- #pb .lx{width:190mm;max-width:190mm;margin:0 auto;box-shadow:none;border-radius:0;overflow:visible}
- #pb .lx-head{padding:20px 26px 16px}
- #pb .lx-brand{font-size:28px}
- #pb .lx-meta{padding:10px 26px;font-size:11px}
- #pb .lx-body{padding:16px 26px 20px}
- #pb .lx-sec{margin:14px 0 6px}
- #pb .lx-t{font-size:12.5px}
- #pb .lx-t td{padding:6px 6px}
- #pb .lx-row{margin-top:14px;gap:18px}
- #pb .lx-totals{font-size:12.5px}
- #pb .lx-totals .l{padding:6px 12px}
- #pb .lx-totals .l.gd{font-size:14px;padding:10px 12px}
- #pb .lx-stamp{width:100px;height:100px;font-size:10.5px;margin-top:10px}
- #pb .lx-sign{margin-top:28px}
- #pb .lx-foot{padding:10px 16px}
- #pb .lx-cols,#pb .lx-row,#pb .lx-totals,#pb .lx-sign,#pb .lx-foot{break-inside:avoid}
- #pb .lx-t tr{break-inside:avoid}
- @page{size:A4;margin:8mm}
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-.side{width:215px;background:var(--cd);border-right:1px solid var(--br);padding:14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.side a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:600;white-space:nowrap}
-.side a:hover{background:var(--bg)}.side a.on{background:var(--pr);color:var(--btx)}
-.shell{display:flex;min-height:100vh}
-@media screen{
- html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
- img,video{max-width:100%;height:auto}
- .shell,.main{min-width:0}
- .main{overflow-x:hidden}
- .tw{-webkit-overflow-scrolling:touch}
- .dg2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
- @media(min-width:1024px){
-  .main{padding:22px 24px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
- }
- @media(min-width:1440px){
-  .side{width:240px;padding:18px}
-  .side a{padding:10px 14px;font-size:15px}
-  .main{padding:28px 34px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-  .tgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-  .stat b{font-size:28px}
-  .lx{max-width:900px}
- }
- @media(min-width:600px) and (max-width:1023px){
-  .side{width:180px;padding:12px}
-  .side a{padding:8px 10px;font-size:13px;gap:8px}
-  .main{padding:18px 16px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-  .tgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .mg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-  .stat b{font-size:20px}
-  .dg2{grid-template-columns:1fr}
-  .lx-brand{font-size:28px}
-  .rc{max-width:300px}
-  #md .card{width:min(560px,100%)}
- }
- @media(max-width:599px){
-  body{font-size:13px}
-  .shell{flex-direction:column}
-  .side{position:sticky;top:0;z-index:40;width:100%;height:auto;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px;gap:6px;border-right:0;border-bottom:1px solid var(--br);scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .side::-webkit-scrollbar{display:none}
-  .side>.sbrand{flex:0 0 auto;padding:0 10px 0 2px;margin:0;border:0}
-  .sbrand small{display:none}
-  .sbl{width:34px;height:34px;flex:0 0 34px;font-size:17px;border-radius:11px}
-  .side>span{display:none}
-  .side a{flex:0 0 auto;padding:8px 12px;font-size:12px;border-radius:99px;gap:6px}
-  .side a svg{width:15px;height:15px}
-  .main{padding:12px 10px 90px}
-  h2{font-size:19px}
-  h3{font-size:15px}
-  .row{gap:6px}
-  .card{padding:12px;border-radius:12px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .stat b{font-size:17px;word-break:break-word}
-  .stat small{font-size:11px}
-  .dg2{grid-template-columns:1fr;gap:10px;margin-top:10px}
-  .tgrid{grid-template-columns:1fr;gap:10px}
-  .tc{min-height:0;padding:14px;border-radius:14px}
-  .tc .tn{font-size:16px}
-  .tc .tt{font-size:22px}
-  .mg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .mb{padding:8px 9px 10px}
-  .kds{grid-template-columns:1fr}
-  .g2{grid-template-columns:1fr;gap:0}
-  .btn{padding:8px 12px;font-size:13px}
-  .btn.sm{padding:6px 9px;font-size:12px}
-  .bd{font-size:10px}
-  .bars{height:120px;gap:4px}
-  .bars>div{font-size:9px}
-  .rc{max-width:100%;padding:12px 10px}
-  .lx-cols,.lx-row{grid-template-columns:1fr}
-  .lx-row{gap:14px}
-  .lx-body{padding:18px 14px 22px}
-  .lx-head{padding:22px 14px 18px}
-  .lx-meta{padding:10px 14px;gap:6px 12px}
-  .lx-brand{font-size:22px;letter-spacing:3px}
-  .lx-title{font-size:15px;letter-spacing:4px}
-  .lx-t{font-size:12.5px}
-  .lx-t td,.lx-t th{padding:6px 4px}
-  .lx-sign{gap:12px}
-  .lx-sign div{width:auto;flex:1}
-  .lx-stamp{margin:6px auto 0}
-  .lx-totals{font-size:13px}
-  #md{padding:8px;align-items:end}
-  #md .card,#md .card.wide,#md .card:has(.lx){width:100%;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0}
-  #md .card:has(.lx){border-radius:0}
-  #toasts{left:10px;right:10px;bottom:10px}
-  .toast{max-width:none}
-  table{font-size:12px}
-  td,th{padding:6px}
-  .tw{margin:0 -4px;padding:0 4px}
-  .fm{padding:16px}
-  #cn{bottom:auto;top:8px;left:auto;right:10px}
- }
- @media(pointer:coarse){
-  .btn{min-height:40px}
-  .side a{min-height:40px}
-  input,select,textarea{font-size:16px}
- }
-}
-/* ---- brand (sidebar) ---- */
-.sbrand{display:flex;gap:10px;align-items:center;padding:6px 6px 14px;margin-bottom:6px;border-bottom:1px solid var(--br)}
-.sbl{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;background:#111;border:1px solid #333;box-shadow:0 6px 16px #0003}
-.sbl svg{width:26px;height:26px}
-.logo-img{display:block;object-fit:contain;filter:brightness(0) invert(1)}
-.sbl .logo-img{width:30px;height:30px}
-.axbrand{font-size:11px;letter-spacing:3px;font-weight:700;color:var(--mu);margin:-2px 0 2px}
-.axver{font-size:11px;color:var(--mu);margin:0 0 18px;letter-spacing:1px}
-.axbrandb{margin-top:26px;padding-top:16px;border-top:1px solid var(--br);text-align:center;display:flex;flex-direction:column;gap:5px}
-.axbrandb b{font-size:15px;letter-spacing:4px;color:var(--tx)}
-.axbrandb span{font-size:11px;letter-spacing:2px;color:#8a8a8a;text-transform:uppercase}
-.axbrandb{border-top-color:#2a2a2a}
-.axbrandb b{color:#f5f5f5;font-family:Georgia,'Times New Roman',serif;font-weight:600}
-.axh{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:2px;color:#f5f5f5}
-.axs{color:#8a8a8a}
-.axf label{color:#8a8a8a}
-.axf input{background:#1c1c1c;color:#f5f5f5;border-color:#333}
-.axbtn{background:#f5f5f5;color:#0a0a0a}
-.axlink{color:#f5f5f5}
-.axcol{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
-.axland{width:100%;max-width:420px;box-sizing:border-box;border-radius:26px;padding:34px 26px 26px;color:#f5f5f5;text-align:center;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:#101010;border:1px solid #262626;box-shadow:inset 0 3px 0 #f5b335,0 30px 80px #000a}
-.axlogo{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#1c1c1c;border:1px solid #333;display:grid;place-items:center}
-.axlogo .logo-img{width:50px;height:50px}
-.axland .eb{font-size:11px;letter-spacing:4px;font-weight:600;color:#f5b335}
-.axland h1{font-size:27px;line-height:1.35;margin:12px 0 12px;font-weight:800;color:#fff}
-.axland p{margin:0;font-size:14.5px;line-height:1.7;color:#a3a3a3}
-.axland .axchips{justify-content:center}
-.axland .axchips span{border:1px solid #333;color:#d4d4d4;background:transparent;font-size:12.5px}
-.axgo{display:block;width:100%;margin-top:26px;padding:15px;border:0;border-radius:14px;background:#f5b335;color:#111;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:.3px;cursor:pointer}
-.axgo:active{transform:scale(.98)}
-.axlfoot{margin-top:18px;font-size:11px;letter-spacing:2px;color:#777}
-.axlfoot b{letter-spacing:4px;color:#bbb}
-@media(max-width:599px){.axland{padding:28px 18px 22px}.axland h1{font-size:23px}}
-.axhero{display:none}
-.axland{position:relative;overflow:hidden;padding:42px 28px 36px;background:radial-gradient(420px 260px at 50% 0%,#f5b33514,transparent 70%),#0b0b0b;border:1px solid #1f1f1f;box-shadow:0 0 0 1px #000,0 40px 90px #000c}
-.axland>*:not(.ridge){position:relative;z-index:1}
-.ridge{position:absolute;left:0;bottom:0;width:100%;height:120px;z-index:0;pointer-events:none}
-.axland .eb{display:inline-block;padding:5px 12px;border:1px solid #f5b33559;border-radius:999px;font-size:10.5px;letter-spacing:3px}
-.axland h1{font-size:26px;line-height:1.4;margin:20px 0 14px;font-weight:800}
-.axland h1 span{color:#f5b335}
-.axland>p{max-width:330px;margin-left:auto;margin-right:auto}
-.feat{list-style:none;padding:0;margin:26px 0 0;text-align:left;display:grid;gap:10px}
-.feat li{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid #222;border-radius:14px;background:#111c}
-.feat i{font-style:normal;font-size:13px;color:#f5b335;font-weight:800;min-width:24px}
-.feat b{display:block;font-size:14px;color:#f5f5f5;font-weight:700}
-.feat small{display:block;color:#8a8a8a;font-size:12px;margin-top:2px}
-.axgo span{display:inline-block;margin-left:6px;transition:transform .2s}
-.axgo:hover span{transform:translateX(4px)}
-.axgo:hover{background:#ffc862}
-.axland>*{animation:lrise .7s cubic-bezier(.2,.7,.2,1) both}
-.axland>*:nth-child(2){animation-delay:.05s}.axland>*:nth-child(3){animation-delay:.1s}.axland>*:nth-child(4){animation-delay:.16s}.axland>*:nth-child(5){animation-delay:.22s}.axland>*:nth-child(6){animation-delay:.28s}.axland>*:nth-child(7){animation-delay:.34s}
-@keyframes lrise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.axland>*{animation:none}}
-@media(max-width:599px){.axland{padding:32px 18px 28px}.axland h1{font-size:22px}}
-.axhero .eb{font-size:11px;letter-spacing:4px;color:#8a8a8a;font-weight:700}
-.axhero h2{font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;margin:10px 0;font-weight:600;color:#fff}
-.axhero p{margin:0;color:#a3a3a3;font-size:14px;line-height:1.55}
-.axchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.axchips span{font-size:12px;padding:6px 11px;border:1px solid #333;border-radius:999px;color:#d4d4d4}
-@media(max-width:599px){.axhero{padding:20px 18px}.axhero h2{font-size:22px}}
-.sbrand b{display:block;font-size:17px;letter-spacing:.3px;line-height:1.2}
-.sbrand small{display:block;color:var(--mu);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-/* ---- page banner ---- */
-#pg h2{display:none}
-.pbn{display:flex;align-items:center;gap:14px;padding:18px 22px;margin-bottom:18px;border-radius:18px;color:#fff;background:#0b0b0b;border:1px solid #1f1f1f;box-shadow:inset 0 3px 0 #f5b335,0 10px 30px #0002}
-.pbn h2{display:block;margin:0;font-size:22px;font-weight:800;letter-spacing:.3px;color:#fff}
-.pbn small{display:block;font-size:13px;opacity:.85;margin-top:2px}
-.pbi{width:50px;height:50px;flex:0 0 50px;border-radius:15px;display:grid;place-items:center;background:#ffffff22;border:1px solid #ffffff33}
-.pbi svg{width:24px;height:24px}
-@media(max-width:599px){.pbn{padding:14px 16px;border-radius:14px;gap:10px}.pbn h2{font-size:18px}.pbi{width:40px;height:40px;flex:0 0 40px}.pbi svg{width:20px;height:20px}}
-/* ---- premium polish ---- */
-h1,h2,h3{letter-spacing:.2px;font-weight:700}
-.card{border-radius:16px;box-shadow:0 1px 2px #0000000d,0 10px 28px -14px #00000026;transition:box-shadow .2s,transform .2s}
-.card:hover{box-shadow:0 1px 2px #0000000d,0 16px 34px -14px #0000003d}
-[data-theme=dark] .card{box-shadow:inset 0 1px 0 #ffffff0d,0 16px 34px -14px #000}
-.btn{letter-spacing:.2px;transition:transform .12s,filter .15s,box-shadow .15s}
-.btn:not(:disabled):active{transform:scale(.98)}
-.btn:not(.s):not(.d):not(.g){box-shadow:inset 0 1px 0 #ffffff26}
-.side a{transition:background .15s,color .15s}
-.side a:hover{color:var(--tx)}
-.side a.on{box-shadow:inset 3px 0 0 #f5b335}
-.stat b{letter-spacing:-.3px}
-/* invoice / bill: black and amber instead of gold */
-.lx,.lx-totals{border-color:#14130f!important}
-.lx:before{border-color:#14130f22!important}
-.lx-head,.lx-foot,.lx-totals .l.gd{background:#0b0b0b!important;color:#f5f5f5!important}
-.lx-brand,.lx-title,.lx-totals .l.gd{color:#f5b335!important}
-.lx-gold{background:#f5b335!important}
-.lx-meta,.lx-box{background:#faf9f6!important;border-color:#e7e4dd!important}
-.lx-box h5,.lx-sec,.lx-t th,.lx-meta b,.lx-terms b{color:#14130f!important}
-.lx-sec,.lx-t th{border-color:#14130f!important}
-.lx-totals .l.due{background:#fff7e0!important;color:#14130f!important}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:99;display:grid;gap:8px}
+.toast{background:#f5f5f5;color:#111;padding:10px 14px;border-radius:10px;animation:up .25s;max-width:300px;font-weight:600}
+.toast.err{background:#b91c1c;color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+#ld{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:100}
+#ld.on{display:grid}
+#ld i{width:38px;height:38px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+#app{display:none}
+.dash{padding:20px;max-width:600px;margin:0 auto}
+.dash .card{background:#121212;border:1px solid #262626;border-radius:16px;padding:20px;margin-bottom:16px}
 </style>
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 </head>
 <body>
-<div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<div id="app"></div>
+<div id="md" style="position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:50"></div>
+<div id="toasts"></div>
+<div id="ld"><i></i></div>
+
 <script type="module">
-const firebaseConfig={
+// ==========================================
+// १. Firebase Configuration (तपाईंको Key)
+// ==========================================
+const firebaseConfig = {
   apiKey: "AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",
   authDomain: "himal-point-of-sale.firebaseapp.com",
   databaseURL: "https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -360,295 +66,152 @@ const firebaseConfig={
   appId: "1:355678021879:web:f8df918f81d2654a0e0bf2",
   measurementId: "G-YRK621Z0TN"
 };
-import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendEmailVerification,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
-const OWNER='owner@himalpos.com',OH='390d987282bb032baed59725aa99e2a47397865406857d3aff5465a86908cd79',SD='@staff.himalpos.com',DAY=864e5,P=new URLSearchParams(location.search);
-let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null;
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
-HID=()=>localStorage.getItem('hideAmt')==='1',
-Mv=n=>HID()?'Rs. ••••••':Rs(n),
-RTX=h=>+(h&&h.roomTax)||0,
-RSTX=h=>+(h&&h.roomSvcTax)||0,
-withTimeout=(p,ms=12000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('Request timed out. Check your connection.')),ms))]),
-sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join(''),
-toast=(m,t='')=>{const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3500)},
-busy=on=>$('#ld').classList.toggle('on',on),
-ERR={'auth/invalid-credential':'Wrong email / staff ID or password','auth/invalid-email':'Enter a valid email address','auth/email-already-in-use':'This email is already registered','auth/weak-password':'Password is too weak (min 6 characters)','auth/operation-not-allowed':'Enable Email/Password and Anonymous sign-in in Firebase Authentication','auth/operation-not-supported-in-this-environment':'Open the app from https:// or localhost, not from a local file','auth/network-request-failed':'Network error. Check your connection','auth/too-many-requests':'Too many attempts. Try again later','auth/unauthorized-domain':'Add this domain under Authentication > Settings > Authorized domains','auth/requires-recent-login':'For security: sign out, sign in again, then change the password',PERMISSION_DENIED:'Permission denied. Publish the database rules in Firebase'},
-run=async f=>{busy(1);try{return await withTimeout(Promise.resolve().then(f))}catch(e){toast(ERR[e.code]||String(e.message).replace('Firebase: ',''),'err')}finally{busy(0)}},
-modal=h=>{$('#md').innerHTML=h?`<div class=card>${h}</div>`:'';$('#md').classList.toggle('on',!!h)},
-ring=()=>{try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();
-  [0,.4].forEach(dt=>{const t=ACX.currentTime+dt;[[880,.6],[1760,.35],[2640,.15]].forEach(([f,g])=>{const o=ACX.createOscillator(),v=ACX.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(v);v.connect(ACX.destination);o.start(t);o.stop(t+1.3)})})}catch{}},
-startBell=()=>{if(!BT){ring();BT=setInterval(ring,3000)}},
-stopBell=()=>{if(BT){clearInterval(BT);BT=null}},
-clr=all=>{stopBell();L.forEach(u=>u());L=[];if(all){G.forEach(u=>u());G=[]}},
-sub=(p,cb,k,q)=>{const u=onValue(ref(db,p),s=>{let v=s.val()||{};if(q){v=Object.fromEntries(Object.entries(v).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-q))}cb(v)},e=>toast(ERR[e.code]||e.message,'err'));(k?G:L).push(u);return u},
-ico=d=>`<svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="${d}"/></svg>`,
-st=h=>Date.now()>h.expires?['Expired','er']:h.plan==='trial'?['Trial','wa']:['Active','ok'],
-pr=m=>+m.disc>0?+m.disc:+m.price,
-plans=s=>({m:{n:'Monthly',d:30,p:s.plans?.m??1100},h:{n:'6 Months',d:180,p:s.plans?.h??5500},y:{n:'Yearly',d:365,p:s.plans?.y??10000}}),
-IC={reports:'M18 20V10M12 20V4M6 20v-6',dash:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',orders:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',pos:'M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6',menu:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',tables:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',staff:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',billing:'M1 4h22v16H1zM1 10h22',settings:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',kitchen:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 2-11z',admin:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',theme:'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',key:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',
-rooms:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-4h6v4',bookings:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',roomMenu:'M12 3v18M3 12h18M7 7l10 10M17 7L7 17',housekeeping:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',cancel:'M18 6L6 18M6 6l12 12',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35'},
-LB={reports:'Reports',dash:'Dashboard',orders:'Orders',pos:'POS',menu:'Menu',tables:'Tables & QR',staff:'Staff',billing:'Billing',settings:'Settings',kitchen:'Kitchen',admin:'Admin',rooms:'Rooms',bookings:'Bookings',roomMenu:'Room Menu'},
-ACC={owner:['dash','rooms','bookings','orders','pos','menu','roomMenu','tables','staff','reports','billing','settings'],manager:['dash','rooms','bookings','orders','pos','menu','roomMenu','tables','staff','reports'],cashier:['rooms','bookings','orders','pos'],waiter:['orders','pos'],chef:['kitchen'],admin:['admin']},
-NX={pending:'accepted',accepted:'preparing',preparing:'ready',ready:'served'},NL={pending:'Accept',accepted:'Start cooking',preparing:'Mark ready',ready:'Mark served'},SS=['pending','accepted','preparing','ready','served'];
-const A={},F={};
 
-const T0=()=>new Date().setHours(0,0,0,0),
-fd=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}),
-live=o=>o.status!=='cancelled',
-tot=o=>+o.total||0,
-sum=(a,t0,t1)=>{a=a.filter(x=>x.ts>=t0&&x.ts<t1&&live(x));const pd=a.filter(x=>x.pay),f=m=>pd.filter(x=>x.pay.m===m).reduce((s,x)=>s+tot(x),0);return{n:a.length,sales:pd.reduce((s,x)=>s+tot(x),0),cash:f('Cash'),online:f('Online'),unpaid:a.filter(x=>!x.pay).reduce((s,x)=>s+tot(x),0)}},
-top=(a,t0,t1,k=5)=>{const m={};a.filter(x=>x.ts>=t0&&x.ts<t1&&live(x)).forEach(x=>(x.items||[]).forEach(i=>{const r=m[i.name]=m[i.name]||{q:0,v:0};r.q+=+i.qty||0;r.v+=(+i.qty||0)*(+i.price||0)}));return Object.entries(m).sort((a,b)=>b[1].q-a[1].q).slice(0,k)},
-incRows=I=>Object.fromEntries(Object.entries(I||{}).map(([k,x])=>['inc_'+k,{ts:+x.ts||0,total:+x.amount||0,table:x.table||'Room',items:[],pay:{m:x.m||'Cash'},status:'paid',note:x.note||'',kind:'income'}])),
-roomIncome=(t0,t1)=>Object.values(S.II||{}).filter(x=>x.ts>=t0&&x.ts<t1).reduce((s,x)=>s+(+x.amount||0),0),
-waNum=n=>{n=String(n||'').replace(/\D/g,'').replace(/^0+/,'');if(n.length===10&&n[0]==='9')n='977'+n;return n},
-rtext=(a,k)=>{const t=T0(),h=S.hotel||{},o=['Dear Boss,','Namaste. Please find the sales report of *'+(h.name||'our restaurant')+'* below for your kind review.','',`*${h.name||'Restaurant'} - SALES REPORT*`,new Date().toLocaleString('en-GB'),''];
- blk=(ti,t0,t1)=>{const s=sum(a,t0,t1);o.push(`*${ti}*`,`Sales (paid): ${Rs(s.sales)}`,`Orders: ${s.n}`,`Cash: ${Rs(s.cash)}`,`Online: ${Rs(s.online)}`,`Unpaid: ${Rs(s.unpaid)}`,'')};
- if(k==='t'||k==='a')blk('TODAY ('+fd(t)+')',t,t+DAY);
- if(k==='y'||k==='a')blk('YESTERDAY ('+fd(t-DAY)+')',t-DAY,t);
- if(k==='w'||k==='a'){blk('LAST 7 DAYS',t-6*DAY,t+DAY);o.push('*Daily breakdown*');for(let i=6;i>=0;i--){const s=sum(a,t-i*DAY,t-i*DAY+DAY);o.push(`${fd(t-i*DAY)}: ${Rs(s.sales)} (${s.n} orders)`)}o.push('')}
- const lo=k==='y'?t-DAY:k==='t'?t:t-6*DAY,hi=k==='y'?t:t+DAY,tp=top(a,lo,hi,5);
- if(tp.length){o.push('*Top items*');tp.forEach(([n,r],i)=>o.push(`${i+1}. ${n} - ${r.q} pcs (${Rs(r.v)})`));o.push('')}
- o.push('Thank you.','Respectfully,',S.name||S.role,'Sent from Himal POS');return o.join('\n')},
-loadOrders=async()=>({...((await get(ref(db,'orders/'+S.hid))).val()||{}),...incRows((await get(ref(db,'hotels/'+S.hid+'/income'))).val())}),
-beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},350)}catch{}},
-beepChk=n=>{if(S.pc!==undefined&&n>S.pc)beep();S.pc=n},
-waBtns=()=>`<div class=card style="margin:12px 0"><div class=row><div><b>Send report to owner's WhatsApp</b><div class=mu style="font-size:12px">${S.hotel?.wa?'Number: +'+esc(waNum(S.hotel.wa)):'Owner WhatsApp number not set (Settings)'}</div></div><span class=row><button class="btn sm wab" data-act=wa data-k=t>Today</button><button class="btn sm wab" data-act=wa data-k=y>Yesterday</button><button class="btn sm wab" data-act=wa data-k=w>7 Days</button><button class="btn sm wab" data-act=wa data-k=a>Full report</button></span></div></div><div class=card style="margin:12px 0"><div class=row><div><b>Send PDF report to owner</b><div class=mu style="font-size:12px">Professional PDF with respectful "Dear Boss" message</div></div><span class=row><button class="btn sm" data-act=pdf data-k=t>Today PDF</button><button class="btn sm s" data-act=pdf data-k=y>Yesterday PDF</button><button class="btn sm s" data-act=pdf data-k=w>7 Days PDF</button></span></div></div>`;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-const Rb=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),
-bn=(id,ts)=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+id.slice(-4).replace(/\W/g,'X').toUpperCase()},
-bAl=o=>Object.entries(o).filter(([,x])=>x.billRequested&&!x.pay&&x.status!=='cancelled').map(([,x])=>`<div class=alert>🔔 Table ${esc(x.table)} requests bill</div>`).join(''),
-imgU=u=>{u=String(u||'').trim();if(!u||/^data:image\//i.test(u))return u;
- const g=u.match(/google\.[a-z.]+\/imgres\?.*?imgurl=([^&]+)/i);if(g){try{u=decodeURIComponent(g[1])}catch{}}
- u='https://'+u.replace(/^(https?:)?\/\//i,'');
- const d=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*?id=|thumbnail\?[^#]*?id=)([\w-]{20,})/i);if(d)return'https://drive.google.com/thumbnail?id='+d[1]+'&sz=w1000';
- const i=u.match(/^https:\/\/imgur\.com\/(\w{5,8})$/i);if(i)return'https://i.imgur.com/'+i[1]+'.jpg';
- if(/^https:\/\/(www\.)?dropbox\.com\//i.test(u))u=/[?&]dl=\d/.test(u)?u.replace(/([?&])dl=\d/,'$1raw=1'):u+(u.includes('?')?'&':'?')+'raw=1';
- return u},
-mcard=(m,ctl)=>`<div class="card mi"><div class=ph>${m.img?`<img src="${esc(imgU(m.img))}" alt="" loading=lazy referrerpolicy=no-referrer onerror="this.remove()">`:''}</div><div class=mb><b>${esc(m.name)}</b><div class=mu>${esc(m.cat||'')}</div><div>${m.disc>0?`<s class=mu>${Rs(m.price)}</s> <b>${Rs(m.disc)}</b>`:`<b>${Rs(m.price)}</b>`}</div>${ctl}</div></div>`,
-bill=(o,id,h,who)=>{h=h||{};const d=new Date(o.ts),its=o.items||[],sb=+o.sub||its.reduce((s,i)=>s+i.price*i.qty,0),vt=+o.vat||0,sv=+o.svc||0,tt=+o.total||sb+vt+sv,pc=v=>sb>0?+(v/sb*100).toFixed(2):0,
- kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><span>${b}</span></div>`;
- return`<div class=rc><div class=c><b class=rn>${esc(h.name)}</b>${h.address?`<div>${esc(h.address)}</div>`:''}${h.phone?`<div>Tel: ${esc(h.phone)}</div>`:''}${h.pan?`<div>PAN/VAT No: ${esc(h.pan)}</div>`:''}</div><div class=hr></div><div class="c t">BILL</div>${kv('Bill No: <b>'+bn(id,o.ts)+'</b>',d.toLocaleDateString('en-GB'))}${kv('Table: <b>'+esc(o.table)+'</b>',d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}))}${who?kv('Cashier: '+esc(who),''):''}<div class=hr></div><table><tr><th class=n>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${its.map(i=>`<tr><td class=n>${esc(i.name)}</td><td>${i.qty}</td><td>${Rb(i.price)}</td><td>${Rb(i.price*i.qty)}</td></tr>`).join('')}</table><div class=hr></div>${kv('Sub Total',Rb(sb))}${sv?kv(`Service Charge (${pc(sv)}%)`,Rb(sv)):''}${vt?kv(`VAT (${pc(vt)}%)`,Rb(vt)):''}${kv('GRAND TOTAL','Rs. '+Rb(tt),'gt')}${kv('Payment',o.pay?`<b>PAID · ${esc(String(o.pay.m).toUpperCase())}</b>`:'<b>UNPAID</b>')}${o.note?`<div class=hr></div><div>Note: ${esc(o.note)}</div>`:''}<div class=hr></div><div class=ft>Thank you! Please visit again.<br>Powered by Himal POS</div></div>`},
-billBox=(o,id)=>bill(o,id,S.hotel,S.name)+`<div class=row><button class="btn s" data-act=cm>Close</button>${o.pay||o.status==='cancelled'?'':`<button class="btn g" data-act=bpay data-id=${id} data-m=Cash>Paid: Cash</button><button class="btn s" data-act=payq data-id=${id}>Paid: Online</button>`}<button class=btn data-act=prt data-id=${id}>Print bill</button></div>`,
-pub=u=>/^https:\/\//i.test(u)&&!/^https:\/\/(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/i.test(u),
-qbase=()=>{const a=(S.hotel?.appUrl||'').trim(),h=location.origin+location.pathname;return pub(a)?a:pub(h)?h:a||h},
-lnk=id=>qbase()+'?hotel='+S.hid+(id?'&table='+id+'&token='+S.t[id].token:''),
-qr=(id,txt)=>{const e=$('#qr-'+id);if(!e)return;e.innerHTML='';try{new QRCode(e,{text:txt,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch{e.style.cssText='font-size:11px;line-height:1.3;max-width:150px;word-break:break-all;color:#b91c1c';e.textContent='QR error: link too long'}};
-Object.assign(A,{bill(d){const o=(S.ord||{})[d.id];if(!o)return toast('Order not found','err');modal(billBox(o,d.id))},
- prt(d){const o=(S.ord||{})[d.id];if(!o)return;$('#pb').innerHTML=bill(o,d.id,S.hotel,S.name);setTimeout(()=>print(),80)},
- bpay:d=>run(async()=>{const pay={m:d.m,at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay,billRequested:null});S.ord[d.id]={...S.ord[d.id],pay,billRequested:null};A.bill(d);toast('Payment recorded');return 1}),
- op:d=>open(lnk(d.id==='menu'?0:d.id),'_blank'),
- rView(d){const o=(S.ro||{})[d.id];if(!o)return toast('Order not found','err');modal(bill(o,d.id,S.hotel,S.name)+`<div class=row><button class="btn s" data-act=cm>Close</button><button class=btn data-act=rPrt data-id=${d.id}>Print bill</button></div>`)},
- rPrt(d){const o=(S.ro||{})[d.id];if(!o)return toast('Order not found','err');$('#pb').innerHTML=bill(o,d.id,S.hotel,S.name);setTimeout(()=>print(),80)}});
-document.documentElement.dataset.theme=localStorage.getItem('th')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-const idle=()=>{clearTimeout(IT);if(auth.currentUser&&!auth.currentUser.isAnonymous)IT=setTimeout(()=>{toast('Signed out due to inactivity');signOut(auth)},30*60*1000)};
-['click','keydown','touchstart','mousemove'].forEach(e=>addEventListener(e,idle,{passive:true}));
-['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
-let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<300&&!/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))ev.preventDefault();_lt=n},{passive:false});
-onAuthStateChanged(auth,u=>{if(REG)return;clr(1);modal();
- if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
- if(u&&!u.isAnonymous){if(needsVerify(u))return verifyScreen(u);return run(()=>gate(u))}
- if(u)return signOut(auth);
- login()});
-let PENDING=null;
-const DID=(()=>{try{let d=localStorage.getItem('did');if(!d){d=crypto.randomUUID();localStorage.setItem('did',d)}return d}catch{return 'nolocal'}})();
-const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))).val();
-async function sendDeviceCode(u){const code=String(Math.floor(100000+Math.random()*900000));await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+10*60e3,tries:0});try{await emailjs.send('service_4d9rlai','template_9yw1l8s',{to_email:u.email,code},'le4U1nXEOomWNvZsl')}catch(e){throw Error('Code email pathaune mildaina: '+(e&&(e.text||e.message))||'EmailJS error')}}
-async function sendOrOut(u){try{await sendDeviceCode(u)}catch(e){await signOut(auth);throw e}}
-async function verifyDeviceCode(u,input){const o=(await get(ref(db,`users/${u.uid}/otp`))).val();if(!o||Date.now()>o.exp)throw Error('Code expire bhayo. Login feri garnus.');if(o.tries>=3)throw Error('Dherai galat try. Login feri garnus.');if(await sha(String(input).trim()+u.uid)!==o.h){await update(ref(db,`users/${u.uid}/otp`),{tries:o.tries+1});throw Error('Code galat chha');}await set(ref(db,`users/${u.uid}/devices/${DID}`),{ts:Date.now()});await set(ref(db,`users/${u.uid}/otp`),null);}
-const devicePrompt=email=>modal(`<form data-f=devcode><h3>Verification code</h3><p class=mu style="margin-bottom:10px">Code pathaieko chha: <b>${esc(email)}</b>. 10 minute bhitra haalnus.</p><label>6-digit code</label><input name=code required inputmode=numeric pattern="[0-9]{6}" maxlength=6 autocomplete=one-time-code><div class=row><button type=button class="btn s" data-act=devcancel>Cancel</button><button type=button class="btn s" data-act=devresend>Resend code</button><button class=btn>Verify</button></div></form>`);
-A.devcancel=()=>{modal();signOut(auth)};
-A.devresend=()=>run(async()=>{await sendDeviceCode(PENDING);toast('New code sent');return 1});
-F.devcode=d=>run(async()=>{const u=PENDING;await verifyDeviceCode(u,d.code);await set(ref(db,`users/${u.uid}/verified`),true);PENDING=null;modal();await route(u);return 1});
-async function gate(u){if(!u.email.endsWith(SD)){const v=(await get(ref(db,`users/${u.uid}/verified`))).val();if(!v){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}if(!(await deviceKnown(u))){PENDING=u;await sendOrOut(u);return devicePrompt(u.email)}}return route(u)}
-async function route(u){S={uid:u.uid};
- if(u.email===OWNER)S.role='admin';
- else{const p=(await get(ref(db,'users/'+u.uid))).val();if(!p){await signOut(auth);throw Error('Account not found')}S.role=p.role;S.hid=p.hotelId;S.name=p.name||''}
- S.page=ACC[S.role][0];
- if(S.hid)sub('hotels/'+S.hid,h=>{S.hotel=h;const lk=Date.now()>h.expires;if(S.locked!==lk){S.locked=lk;shell()}},1);else shell();
- idle()}
+// ==========================================
+// २. Helper Functions
+// ==========================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const busy = on => $('#ld').classList.toggle('on', on);
+const toast = (m, t = '') => {
+    const e = document.createElement('div');
+    e.className = 'toast ' + t;
+    e.textContent = m;
+    $('#toasts').append(e);
+    setTimeout(() => e.remove(), 3500);
+};
 
-/* ---------- NEW LOGIN / REGISTER PAGE ---------- */
-let GO=false;
-function landing(){modal();$('#app').innerHTML=`<div class=ax><div class=axland><svg class=ridge viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80V120Z" fill="#f5b335" opacity=".07"/><path d="M0 92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80" fill="none" stroke="#f5b335" stroke-width="1.2" opacity=".55" vector-effect="non-scaling-stroke"/></svg><div class=axlogo>${MARK}</div><div class=eb>BY NABIN KHANAL</div><h1>आजदेखि आफ्नो<br><span>व्यवसाय डिजिटल</span> बनाउनुहोस्</h1><p>मेनु, अर्डर, टेबल, भान्सा, बिलिङ र रिपोर्ट, सबै एउटै ठाउँमा। रेष्टुरेन्ट, क्याफे र होटलका लागि।</p><ul class=feat><li><i>०१</i><div><b>QR टेबल अर्डर</b><small>ग्राहकले टेबलबाटै अर्डर गर्न सक्छन्</small></div></li><li><i>०२</i><div><b>भान्सा डिस्प्ले</b><small>अर्डर तुरुन्तै भान्सामा पुग्छ</small></div></li><li><i>०३</i><div><b>प्रत्यक्ष रिपोर्ट</b><small>बिक्री र हिसाब एकै ठाउँमा</small></div></li></ul><button class=axgo data-act=start>सुरु गर्नुहोस् <span>→</span></button><div class=axlfoot><b>HIMAL : POS</b> · v1.02</div></div></div>`}
-function login(reg){modal();if(!GO)return landing();
- const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
- const LOGO=MARK;
- const HERO=`<div class=axhero><div class=eb>BY NABIN KHANAL</div><h2>Aaja dekhi aafno business digital banaunus</h2><p>Menu, orders, tables, kitchen, billing ra reports, sabai ek thau ma. Restaurant, cafe ra hotel ko lagi banayeko.</p><div class=axchips><span>QR table order</span><span>Kitchen display</span><span>Live reports</span></div></div>`;
- $('#app').innerHTML=`<div class=ax><div class=axcol><div class="axc${reg?' wide':''}"><div class=axl>${LOGO}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.02</span></div></div></div>`}
+const ERR = {
+    'auth/invalid-credential': 'गलत इमेल वा पासवर्ड',
+    'auth/invalid-email': 'इमेल ठेगाना सही छैन',
+    'auth/email-already-in-use': 'यो इमेल पहिले नै दर्ता भइसकेको छ',
+    'auth/weak-password': 'पासवर्ड कमजोर छ (कम्तिमा ६ अक्षर)',
+    'auth/network-request-failed': 'नेटवर्कमा समस्या छ',
+    'auth/too-many-requests': 'धेरै पटक प्रयास भयो। पछि प्रयास गर्नुहोस्',
+    'auth/operation-not-allowed': 'Firebase मा Email/Password Sign-in सक्षम गर्नुहोस्'
+};
 
-const LK=()=>{try{return JSON.parse(localStorage.getItem('lk')||'{}')}catch{return{}}},
-setLK=(em,v)=>{const L=LK();if(v)L[em]=v;else delete L[em];localStorage.setItem('lk',JSON.stringify(L))},
-lockMin=n=>Math.min(60,5*2**Math.floor((n-5)/5));
-F.login=d=>run(async()=>{
- const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD,r=LK()[em]||{n:0,until:0},wait=(r.until||0)-Date.now();
- if(wait>0)throw Error('Too many wrong attempts. Try again in '+Math.ceil(wait/60000)+' min');
- try{
-  if(em===OWNER){try{await signInWithEmailAndPassword(auth,em,d.pw)}catch(e){if(!['auth/invalid-credential','auth/user-not-found','auth/wrong-password'].includes(e.code)||await sha(d.pw)!==OH)throw Error('Invalid credentials');await createUserWithEmailAndPassword(auth,em,d.pw).catch(()=>{throw Error('Invalid credentials')})}}
-  else await signInWithEmailAndPassword(auth,em,d.pw);
- }catch(e){
-  const bad=['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e.code)||e.message==='Invalid credentials';
-  if(!bad)throw e;
-  const n=(r.n||0)+1,locked=n>=5;
-  setLK(em,{n,until:locked?Date.now()+lockMin(n)*60000:0});
-  if(locked)throw Error('Too many wrong attempts. Locked for '+lockMin(n)+' min');
-  throw Error('Wrong password. '+(5-n)+' attempt(s) left before a time lock');
- }
- setLK(em,null);
+// ==========================================
+// ३. UI Render Functions
+// ==========================================
+const MARK = `<img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy="no-referrer">`;
+
+function renderLogin(reg = false) {
+    const pwField = (name, label, autocomplete) => `
+        <label>${label}</label>
+        <input name="${name}" type="password" required minlength="${reg ? 6 : 6}" autocomplete="${autocomplete}">
+    `;
+    
+    $('#app').innerHTML = `
+    <div class="ax">
+        <div class="axcol">
+            <div class="axc ${reg ? 'wide' : ''}">
+                <div class="axl">${MARK}</div>
+                <h1 class="axh">${reg ? 'Create Account' : 'Welcome'}</h1>
+                <p class="axs">${reg ? 'Register a new account' : 'Sign in to your account'}</p>
+                
+                <form class="axf" id="authForm">
+                    ${reg ? `
+                        <div class="axrow">
+                            <div><label>Full Name</label><input name="name" required></div>
+                            <div><label>Phone</label><input name="phone" type="tel" required></div>
+                        </div>
+                    ` : ''}
+                    
+                    <label>Email</label>
+                    <input name="email" type="email" required autocomplete="email">
+                    
+                    ${pwField('pw', 'Password', 'current-password')}
+                    
+                    ${reg ? pwField('pw2', 'Confirm Password', 'new-password') : ''}
+                    
+                    <button type="submit" class="axbtn" id="submitBtn">${reg ? 'Register' : 'Sign In'}</button>
+                </form>
+                
+                <a class="axlink" id="toggleAuth">${reg ? 'Already have an account? Sign In' : 'New here? Create an account'}</a>
+                
+                <div class="axbrandb">
+                    <b>HIMAL : POS</b>
+                    <span>BY NABIN KHANAL · v1.02</span>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    
+    $('#app').style.display = 'block';
+
+    // Toggle Login/Register
+    $('#toggleAuth').onclick = () => renderLogin(!reg);
+
+    // Form Submit
+    $('#authForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const data = Object.fromEntries(fd.entries());
+        
+        if (reg && data.pw !== data.pw2) {
+            return toast('पासवर्डहरू मिलेनन्', 'err');
+        }
+
+        busy(1);
+        const btn = $('#submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Please wait...';
+
+        try {
+            if (reg) {
+                // Register
+                const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.pw);
+                toast('Account created successfully!');
+            } else {
+                // Login
+                await signInWithEmailAndPassword(auth, data.email, data.pw);
+                toast('Logged in successfully!');
+            }
+        } catch (error) {
+            toast(ERR[error.code] || error.message, 'err');
+        } finally {
+            busy(0);
+            btn.disabled = false;
+            btn.textContent = reg ? 'Register' : 'Sign In';
+        }
+    };
+}
+
+function renderDashboard(user) {
+    $('#app').innerHTML = `
+    <div class="dash">
+        <div class="card">
+            <h2>Dashboard</h2>
+            <p style="color:#8a8a8a;margin:10px 0;">तपाईं सफलतापूर्वक लगइन हुनुभयो।</p>
+            <p><b>Email:</b> ${esc(user.email)}</p>
+            <p><b>User ID:</b> ${esc(user.uid)}</p>
+            <br>
+            <button id="logoutBtn" style="background:#b91c1c;color:#fff;border:0;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:600;">Logout</button>
+        </div>
+    </div>`;
+    $('#app').style.display = 'block';
+
+    $('#logoutBtn').onclick = () => signOut(auth);
+}
+
+// ==========================================
+// ४. Auth State Management
+// ==========================================
+onAuthStateChanged(auth, (user) => {
+    busy(0);
+    if (user) {
+        renderDashboard(user);
+    } else {
+        renderLogin(false);
+    }
 });
-F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Error('Reserved email');if(d.pw!==d.pw2)throw Error('Passwords do not match');REG=1;
- try{const{user}=await createUserWithEmailAndPassword(auth,em,d.pw),hid=push(ref(db,'hotels')).key,now=Date.now();
- await set(ref(db,'hotels/'+hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:(d.wa||d.phone).trim(),address:d.address.trim(),pan:(d.pan||'').trim(),ownerUid:user.uid,email:em,created:now,expires:now+7*DAY,plan:'trial',vat:13,svc:10,roomTax:0,roomSvcTax:0,appUrl:location.origin+location.pathname});
- await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});
- REG=0;await gate(user)}finally{REG=0}});
-
-Object.assign(A,{fgt(){modal(`<form data-f=fpw><h3>Reset password</h3><p class=mu style="margin-bottom:10px">Owner: apni registered email lekhnus. Reset link email ma aauchha.</p><label>Owner email</label><input name=id type=email required autocomplete=email><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Send reset link</button></div></form>`)}});
-F.fpw=d=>run(async()=>{const id=d.id.trim().toLowerCase();if(!id.includes('@')||id.endsWith(SD))throw Error('Staff ko password owner le reset garne ho. Owner sanga kura garnus.');try{await sendPasswordResetEmail(auth,id)}catch(e){if(e.code!=='auth/user-not-found')throw e}modal();toast('If this email is registered, a reset link was sent. Check spam too.');return 1});
-function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):ACC[S.role];if(!tabs.includes(S.page))S.page=tabs[0];
- $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;go()}
-const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h3>Subscription expired</h3><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
-const MARK=`<img class=logo-img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy=no-referrer>`;
-const BN={dash:['Overview','Today at a glance'],orders:['Orders','Table & room orders'],pos:['Point of Sale','Take orders and bill'],menu:['Menu','Dishes, prices & photos'],tables:['Tables & QR','Table QR codes'],staff:['Staff','Accounts & roles'],reports:['Reports','Sales by period'],billing:['Billing & Plan','Subscription & payments'],settings:['Settings','Restaurant details & tax'],kitchen:['Kitchen','Pending & cooking orders'],admin:['Company Admin','Restaurants & payments'],rooms:['Rooms','Room status & check-in'],bookings:['Bookings','Stays & invoices'],roomMenu:['Room Menu','In-room dining items']};
-function banner(){const p=S.page,b=BN[p]||[LB[p]||'',''];const e=$('#bn');if(e)e.innerHTML=`<div class=pbn><div class=pbi>${ico(IC[p]||IC.dash)}</div><div><h2>${b[0]}</h2><small>${b[1]}</small></div></div>`}
-function go(){clr();S.pc=undefined;S.dd=null;S.rd=null;document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===S.page));banner();(S.locked&&S.role!=='owner'?lockMsg:PG[S.page])()}
-document.addEventListener('click',e=>{if(e.target.id==='md')return modal();const t=e.target.closest('[data-act],[data-go]');if(!t)return;if(t.tagName==='A'&&!t.getAttribute('target'))e.preventDefault();
- if(t.dataset.go){S.page=t.dataset.go;return go()}const f=A[t.dataset.act];f&&f(t.dataset,t)});
-document.addEventListener('submit',e=>{e.preventDefault();const f=F[e.target.dataset.f];f&&f(Object.fromEntries(new FormData(e.target)),e.target)});
-document.addEventListener('input',e=>{if(e.target.id==='note')C.note=e.target.value;if(e.target.id==='posq')posFilter(e.target.value);if(e.target.name==='img'&&$('#pv')){const u=imgU(e.target.value),p=$('#pv');if(u)p.src=u;else{p.removeAttribute('src');p.style.display='none';$('#pm').textContent=''}}});
-document.addEventListener('change',e=>{if(e.target.id==='ptb')C.tn=e.target.value;if(e.target.id==='rg'&&S.rd)S.rd()});
-Object.assign(A,{start:()=>{GO=true;login()},theme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('th',t)},out:()=>signOut(auth),cm:()=>modal(),toLogin:()=>login(),toReg:()=>login(1),
- toggleAmt(){localStorage.setItem('hideAmt',HID()?'0':'1');go()},
- posClear(){const q=$('#posq');if(q){q.value='';posFilter('')}},
- adv:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:NX[d.s]})),pay:d=>run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{pay:{m:d.m,at:Date.now()},billRequested:null})),
- cancel:d=>confirm('Cancel this order? It will not count in sales.')&&run(()=>update(ref(db,`orders/${S.hid}/${d.id}`),{status:'cancelled'})),
- cpt:d=>navigator.clipboard.writeText(d.t).then(()=>toast('Copied')),
- pwM:()=>modal(`<form data-f=mypw><h3>Change my password</h3><p class=mu style="margin-bottom:10px">Choose a new password for your own login.</p><label>New password (min 6)</label><input name=pw type=password required minlength=6 autocomplete=new-password><label>Confirm password</label><input name=pw2 type=password required minlength=6 autocomplete=new-password><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Change password</button></div></form>`),
- wa:d=>run(async()=>{const tx=rtext(Object.values(await loadOrders()),d.k),n=waNum(S.hotel?.wa);
- modal(`<h3>Send report to owner</h3><p class=mu>${n?'Tap "Open WhatsApp" then press Send.':'Owner WhatsApp number is not set (Settings). You can still pick a contact in WhatsApp.'}</p><pre style="white-space:pre-wrap;font:inherit;max-height:50vh;overflow:auto;background:var(--bg);padding:10px;border-radius:9px;margin:10px 0">${esc(tx)}</pre><div class=row><button class="btn s" data-act=cm>Close</button><button class="btn s" data-act=cpt data-t="${esc(tx)}">Copy</button><a class="btn wab" target=_blank rel=noopener href="https://wa.me/${n}?text=${encodeURIComponent(tx)}" style="text-decoration:none">Open WhatsApp</a></div>`);return 1})});
-F.mypw=d=>run(async()=>{if(d.pw!==d.pw2)throw Error('Passwords do not match');await updatePassword(auth.currentUser,d.pw);modal();toast('Password changed');return 1});
-
-Object.assign(A,{
-payq(d){const o=(S.ord||{})[d.id];if(!o)return toast('Order not found','err');const h=S.hotel||{},u=imgU(h.payQr);
- modal(`<div style="text-align:center"><h3>Online payment</h3><div class=mu>${esc(h.name)} · Table ${esc(o.table)}</div><div style="font-size:30px;font-weight:800;margin:8px 0">${Rs(o.total)}</div>${u?`<div class=qb style="box-shadow:0 2px 14px #0002"><img src="${esc(u)}" alt="Payment QR" referrerpolicy=no-referrer style="width:min(260px,70vw);height:auto" onerror="this.replaceWith(document.createTextNode('QR image failed to load. Ask the owner to check the link in Settings.'))"></div>`:'<div class=card style="border-color:var(--er)">Payment QR not added yet. Owner: Settings > Online payment QR.</div>'}${h.payName?`<div style="margin-top:10px"><b>${esc(h.payName)}</b></div>`:''}<p class=mu style="margin:8px 0 14px;font-size:13px">Customer can scan with eSewa, Khalti, Fonepay or any banking app. Confirm only after the payment message arrives.</p></div><div class=row><button class="btn s" data-act=cm>Back</button><button class="btn g" data-act=payok data-id=${d.id}>Payment received</button></div>`)},
-payok:d=>run(async()=>{const pay={m:'Online',at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay,billRequested:null});S.ord[d.id]={...S.ord[d.id],pay,billRequested:null};A.bill(d);toast('Online payment recorded');return 1}),
-reqBill:d=>run(async()=>{await update(ref(db,`orders/${S.hid}/${d.id}`),{billRequested:true});toast('Bill requested. Cashier notified.');return 1}),
-pdl(){const f=S.pf;if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=f.file.name;a.click()},
-async pshare(){const f=S.pf;if(!f)return;if(navigator.canShare&&navigator.canShare({files:[f.file]})){try{await navigator.share({files:[f.file],text:f.msg,title:f.file.name})}catch{}}else{A.pdl();toast('PDF downloaded. Attach it in WhatsApp.')}},
-pdf:q=>run(async()=>{const a=Object.values(await loadOrders()),h=S.hotel||{},r=pdfBuild(a,q.k),
- fn='Sales-Report-'+(h.name||'Restaurant').replace(/[^\w]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.pdf',
- file=new File([r.doc.output('blob')],fn,{type:'application/pdf'}),
- msg=`Dear Boss,\n\nNamaste. Please find attached ${r.ttl.toLowerCase()} sales report of ${h.name} (${r.rng}).\n\nTotal sales: ${Rs(r.s.sales)}\nOrders: ${r.s.n}\n\nThank you.\nRespectfully,\n${r.who}`,n=waNum(h.wa);
- S.pf={file,msg};
- modal(`<h3>PDF report ready</h3><p class=mu>${esc(fn)}</p><pre style="white-space:pre-wrap;font:inherit;max-height:40vh;overflow:auto;background:var(--bg);padding:10px;border-radius:9px;margin:10px 0">${esc(msg)}</pre><div class=row><button class="btn s" data-act=cm>Close</button><button class="btn s" data-act=pdl>Download PDF</button><button class="btn wab" data-act=pshare>Share PDF</button></div>${n?`<p class=mu style="margin-top:10px;font-size:12px">Or open owner's chat and attach the downloaded PDF: <a target=_blank rel=noopener href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" style="color:var(--pr);font-weight:600">Open WhatsApp</a></p>`:''}`);return 1})});
-
-const money=n=>'Rs. '+Rb(n);
-function pdfBuild(a,k){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Error('PDF library not loaded. Check your internet connection.');
- const t=T0(),h=S.hotel||{},lo=k==='y'?t-DAY:k==='t'?t:t-6*DAY,hi=k==='y'?t:t+DAY,
- ttl=k==='t'?"Today's":k==='y'?"Yesterday's":'Last 7 Days',
- rng=k==='w'?fd(lo)+' - '+fd(t)+' '+new Date(t).getFullYear():new Date(lo).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}),
- s=sum(a,lo,hi),tp=top(a,lo,hi,8),ls=a.filter(x=>x.ts>=lo&&x.ts<hi&&live(x)).sort((x,y)=>x.ts-y.ts),
- who=(S.name||'Manager')+' ('+S.role[0].toUpperCase()+S.role.slice(1)+')',
- doc=new J({unit:'mm',format:'a4'}),M=15,R=195;let y=0,z=0;
- const tx=(v,x,yy,o)=>doc.text(String(v),x,yy,o),
- chk=n=>{if(y+n>278){doc.addPage();y=18}},
- head=v=>{chk(16);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(67,56,202);tx(v,M,y);doc.setDrawColor(67,56,202);doc.setLineWidth(.4);doc.line(M,y+1.8,R,y+1.8);y+=8;doc.setTextColor(30,30,30);z=0},
- kv=(l,v,b)=>{chk(8);if(z++%2===0){doc.setFillColor(243,244,250);doc.rect(M,y-4.5,R-M,7,'F')}doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(10.5);tx(l,M+2,y);tx(v,R-2,y,{align:'right'});y+=7};
- doc.setFillColor(67,56,202);doc.rect(0,0,210,38,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);tx(h.name||'Restaurant',M,15);
- doc.setFont('helvetica','normal');doc.setFontSize(9.5);tx([h.address,h.phone&&'Tel: '+h.phone,h.pan&&'PAN/VAT: '+h.pan].filter(Boolean).join('   |   '),M,22);
- doc.setFont('helvetica','bold');doc.setFontSize(13);tx(ttl.toUpperCase()+' SALES REPORT',M,32);doc.setFontSize(10);tx(rng,R,32,{align:'right'});
- y=48;doc.setTextColor(30,30,30);doc.setFont('helvetica','bold');doc.setFontSize(11);tx('Dear Boss,',M,y);y+=7;
- doc.setFont('helvetica','normal');doc.setFontSize(10.5);
- const para=doc.splitTextToSize('Namaste. I hope you are doing well. Please find below the '+ttl.toLowerCase()+' sales report of '+(h.name||'our restaurant')+' ('+rng+') for your kind review.',R-M);doc.text(para,M,y);y+=para.length*5+2;
- head('Summary');kv('Total sales (paid, incl. room income)',money(s.sales),1);kv('Total orders',String(s.n));kv('Cash received',money(s.cash));kv('Online received',money(s.online));kv('Unpaid amount',money(s.unpaid));
- if(k==='w'){head('Daily breakdown');for(let i=6;i>=0;i--){const m=sum(a,t-i*DAY,t-i*DAY+DAY);kv(fd(t-i*DAY),money(m.sales)+'  ('+m.n+' orders)')}}
- if(tp.length){head('Top selling items');tp.forEach(([n,r],i)=>kv((i+1)+'. '+n,r.q+' pcs   '+money(r.v)))}
- head('Order details ('+ls.length+')');
- const hd=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(100,116,139);tx(k==='w'?'Date / Time':'Time',M+2,y);tx('Table',46,y);tx('Items',62,y);tx('Payment',142,y);tx('Total',R-2,y,{align:'right'});y+=5;doc.setTextColor(30,30,30)};hd();
- ls.forEach(x=>{const it=doc.splitTextToSize((x.items||[]).map(i=>i.qty+' x '+i.name).join(', ')||(x.kind==='income'?(x.note||'Room income'):''),76),hh=Math.max(6,it.length*4.2+2);chk(hh+8);if(y<20)hd();
-  doc.setFont('helvetica','normal');doc.setFontSize(9);
-  tx(k==='w'?new Date(x.ts).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):new Date(x.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),M+2,y);
-  tx(String(x.table).slice(0,10),46,y);doc.text(it,62,y);tx(x.pay?x.pay.m:'Unpaid',142,y);tx(money(tot(x)),R-2,y,{align:'right'});
-  y+=hh;doc.setDrawColor(225,228,240);doc.setLineWidth(.2);doc.line(M,y-4,R,y-4)});
- if(!ls.length){doc.setFont('helvetica','italic');doc.setFontSize(10);tx('No orders in this period.',M+2,y);y+=7}
- chk(42);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10.5);tx('Thank you for your kind attention.',M,y);y+=7;tx('Respectfully yours,',M,y);y+=10;
- doc.setFont('helvetica','bold');tx(who,M,y);y+=5;doc.setFont('helvetica','normal');doc.setFontSize(9.5);tx(h.name||'',M,y);y+=5;tx('Generated: '+new Date().toLocaleString('en-GB'),M,y);
- const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,120,120);doc.setFont('helvetica','normal');tx('Generated by Himal POS',M,290);tx('Page '+i+' of '+np,R,290,{align:'right'})}
- return{doc,s,ttl,rng,who}}
-
-function admin(){$('#pg').innerHTML=`<div class=row><h2>Company Dashboard</h2><button class=btn data-act=plansM>Plans & payment info</button></div><div id=sx class=grid style="margin:12px 0"></div><h3>Payment requests</h3><div class="card tw" style="margin:8px 0 16px"><table id=pr></table></div><h3>Restaurants</h3><div class="card tw" style="margin-top:8px"><table id=ht></table></div>`;
- const D=S.d={hotels:{},pays:{},set:{}},draw=()=>{const ps=Object.entries(D.pays).flatMap(([h,o])=>Object.entries(o).map(([id,p])=>({...p,id,h}))).sort((a,b)=>b.ts-a.ts),hs=Object.entries(D.hotels);
- $('#sx').innerHTML=[['Total hotels',hs.length],['Active subscriptions',hs.filter(([,h])=>h.plan!=='trial'&&Date.now()<=h.expires).length],['Pending payments',ps.filter(p=>p.status==='pending').length],['Total revenue',Rs(ps.filter(p=>p.status==='approved').reduce((s,p)=>s+p.amount,0))]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
- $('#pr').innerHTML='<tr><th>Restaurant<th>Plan<th>Amount<th>Txn ID<th>Proof<th>Status<th></tr>'+ps.map(p=>`<tr><td>${esc(D.hotels[p.h]?.name)}<td>${p.plan}<td>${Rs(p.amount)}<td>${esc(p.txn)}<td>${p.hasShot?`<button class="btn sm s" data-act=shot data-h=${p.h} data-id=${p.id}>View</button>`:'—'}<td><span class="bd ${p.status==='approved'?'ok':p.status==='rejected'?'er':'wa'}">${p.status}</span><td>${p.status==='pending'?`<button class="btn sm g" data-act=apv data-h=${p.h} data-id=${p.id}>Approve</button> <button class="btn sm d" data-act=rej data-h=${p.h} data-id=${p.id}>Reject</button>`:''}`).join('');
- $('#ht').innerHTML='<tr><th>Restaurant<th>Owner<th>Contact<th>Status<th>Expires</tr>'+hs.map(([,h])=>{const[l,c]=st(h);return`<tr><td>${esc(h.name)}<td>${esc(h.owner)}<td>${esc(h.phone)}<br><small class=mu>${esc(h.email)}</small><td><span class="bd ${c}">${l}</span><td>${new Date(h.expires).toLocaleDateString()}`}).join('')};
- sub('hotels',v=>{D.hotels=v;draw()});sub('payments',v=>{D.pays=v;draw()});sub('settings',v=>{D.set=v})}
-Object.assign(A,{plansM(){const s=S.d.set,p=plans(s);modal(`<form data-f=plans><h3>Plans & payment info</h3>${[['m','Monthly (30 days)'],['h','6 Months (180 days)'],['y','Yearly (365 days)']].map(([k,l])=>`<label>${l} price (Rs.)</label><input name=${k} type=number min=0 value=${p[k].p} required>`).join('')}<label>Payment details shown to restaurants (eSewa / Khalti / Bank)</label><textarea name=pay rows=4 placeholder="eSewa ID, Khalti ID, bank account…">${esc(s.pay||'')}</textarea><label>Payment QR image URL (optional)</label><input name=payQr value="${esc(s.payQr||'')}" placeholder="https://www.himalpointofsale.shop/payqr.png"><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
- apv:d=>run(async()=>{const p=S.d.pays[d.h][d.id],h=S.d.hotels[d.h];await update(ref(db),{[`payments/${d.h}/${d.id}/status`]:'approved',[`hotels/${d.h}/expires`]:Math.max(Date.now(),h.expires)+p.days*DAY,[`hotels/${d.h}/plan`]:'paid'});toast('Payment approved');return 1}),
- rej:d=>run(async()=>{await set(ref(db,`payments/${d.h}/${d.id}/status`),'rejected');return 1})});
-F.plans=d=>run(async()=>{await set(ref(db,'settings'),{plans:{m:+d.m,h:+d.h,y:+d.y},pay:d.pay,payQr:(d.payQr||'').trim()});modal();toast('Saved');return 1});
-
-function dash(){const h=S.hotel;$('#pg').innerHTML=`<div class=row><h2>Dashboard</h2><button class="btn sm s" data-act=toggleAmt>${HID()?'👁 Show amounts':'🙈 Hide amounts'}</button></div>${h.plan==='trial'?`<div class=card style="margin:10px 0">Free trial: <b>${Math.max(0,Math.ceil((h.expires-Date.now())/DAY))} day(s) left</b></div>`:''}${waBtns()}<div id=ls class=grid></div><div class=dg2><div class=card><h3>Last 7 days sales</h3><div id=ch></div></div><div class=card><h3>Top items today</h3><div id=tp class=mu></div></div></div>`;
- const draw=()=>{if(!$('#ls'))return;const a=Object.values(S.ro||{}),t=T0(),td=sum(a,t,t+DAY),y=sum(a,t-DAY,t),w=sum(a,t-6*DAY,t+DAY),pend=Object.values(S.OO||{}).filter(x=>x.ts>=t&&x.status==='pending').length,ri=roomIncome(t,t+DAY);beepChk(pend);
-  $('#ls').innerHTML=[["Today's sales",Mv(td.sales)],['Room income today',Mv(ri)],["Yesterday's sales",Mv(y.sales)],['Last 7 days sales',Mv(w.sales)],['Pending orders',pend],["Today's orders",td.n],['Cash today',Mv(td.cash)],['Online today',Mv(td.online)],['Unpaid today',Mv(td.unpaid)]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
-  const days=[...Array(7)].map((_,i)=>{const s=t-(6-i)*DAY;return[fd(s),sum(a,s,s+DAY).sales]}),mx=Math.max(1,...days.map(x=>x[1]));
-  $('#ch').innerHTML=`<div class=bars>${days.map(([l,v])=>`<div title="${Mv(v)}"><i style="height:${Math.round(v/mx*100)}px"></i>${l}<br><b>${HID()?'•••':Math.round(v)}</b></div>`).join('')}</div>`;
-  const tp=top(a,t,t+DAY,5);$('#tp').innerHTML=tp.length?`<table>${tp.map(([n,r])=>`<tr><td>${esc(n)}<td>${r.q} pcs<td>${Mv(r.v)}`).join('')}</table>`:'No sales yet today.'};
- S.dd=draw;draw()}
-
-function menu(){$('#pg').innerHTML='<div class=row><h2>Menu</h2><button class=btn data-act=mEdit>Add item</button></div><div class=card style="margin:12px 0"><form class=row data-f=cat style="margin-bottom:8px"><input name=name placeholder="New category (e.g. Starters, Drinks)" required style="flex:1;margin:0"><button class="btn s">Add category</button></form><div id=cl class=row style="justify-content:flex-start"></div></div><div id=ls class=mg></div>';
- sub('categories/'+S.hid,c=>{S.cats=c;$('#cl').innerHTML=Object.entries(c).map(([id,x])=>`<span class=bd style="font-size:12px;padding:4px 10px">${esc(x.name)} <a data-act=cDel data-id=${id} style="cursor:pointer">×</a></span>`).join('')||'<small class=mu>No categories yet.</small>'});
- sub('menus/'+S.hid,m=>{S.m=m;$('#ls').innerHTML=Object.entries(m).map(([id,x])=>mcard(x,`<div class=ct><span class="bd ${x.avail===false?'er':'ok'}">${x.avail===false?'Hidden':'Available'}</span><div class=row style="margin-top:8px"><button class="btn sm s" data-act=tog data-id=${id}>${x.avail===false?'Show':'Hide'}</button><button class="btn sm s" data-act=mEdit data-id=${id}>Edit</button><button class="btn sm d" data-act=mDel data-id=${id}>Delete</button></div></div>`)).join('')||'<p class=mu>No items yet. Add your first dish.</p>'})}
-Object.assign(A,{mEdit(d){if(!Object.keys(S.cats||{}).length)return toast('Add a category first','err');const x=(d.id&&S.m[d.id])||{avail:true};modal(`<form data-f=item><h3>${d.id?'Edit':'Add'} item</h3><input type=hidden name=id value="${d.id||''}"><label>Name</label><input name=name value="${esc(x.name)}" required><label>Category</label><select name=cat required>${Object.values(S.cats||{}).map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}`).join('')}</select><div class=row><div style=flex:1><label>Price</label><input name=price type=number min=0 step=any value="${x.price??''}" required></div><div style=flex:1><label>Discount price</label><input name=disc type=number min=0 step=any value="${x.disc||''}"></div></div><label>Photo link (Image URL)</label><input name=img value="${esc(x.img)}" placeholder="https://…/photo.jpg  or Google Drive / Imgur link"><div id=pm class=mu style="font-size:12px;margin:-6px 0 8px"></div><img id=pv ${x.img?`src="${esc(imgU(x.img))}"`:''} referrerpolicy=no-referrer onerror="this.style.display='none';document.getElementById('pm').textContent='⚠ Photo is not loading. Paste a direct image link (ends with .jpg or .png) or a public Google Drive link.'" onload="this.style.display='block';document.getElementById('pm').textContent='✓ Photo OK'" style="max-height:140px;border-radius:10px;display:none"><label style="display:block"><input type=checkbox name=avail ${x.avail!==false?'checked':''} style="width:auto;margin:10px 6px 10px 0">Available to customers</label><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)},
- tog:d=>run(()=>update(ref(db,`menus/${S.hid}/${d.id}`),{avail:S.m[d.id].avail===false})),mDel:d=>confirm('Delete this item?')&&run(()=>remove(ref(db,`menus/${S.hid}/${d.id}`)))});
-F.item=d=>run(async()=>{const id=d.id||push(ref(db,'menus/'+S.hid)).key;await set(ref(db,`menus/${S.hid}/${id}`),{name:d.name.trim(),cat:d.cat.trim()||'General',price:+d.price,disc:+d.disc||0,img:imgU(d.img),avail:!!d.avail});modal();return 1});
-
-function tables(){const b=qbase();$('#pg').innerHTML=`<h2>Tables & QR</h2>${pub(b)?'':`<div class=card style="margin:12px 0;border-color:var(--er)"><b style="color:var(--er)">QR link is not public</b><p class=mu>Phones cannot open ${esc(b)}. Open this app from your real website address (https://…), then go to Settings and save it under Public app URL.</p></div>`}<div class="card row" style="margin:12px 0"><div style="flex:1;min-width:200px"><h3>Restaurant menu QR</h3><p class=mu>Customers scan this with the phone camera and the menu with photos opens.</p><div class=row style="justify-content:flex-start;margin-top:8px"><button class="btn sm s" data-act=cp data-id=menu>Copy link</button><button class="btn sm s" data-act=pq data-id=menu>Print</button><button class="btn sm s" data-act=op data-id=menu>Open</button></div></div><div class=qb id=qr-menu></div></div><form class="card row" data-f=table style="margin:12px 0"><input name=name placeholder="Table name / number" required style="flex:1;margin:0"><button class=btn>Add table</button></form><div id=ls class=grid></div>`;
- qr('menu',lnk());
- sub('tables/'+S.hid,t=>{S.t=t;$('#ls').innerHTML=Object.entries(t).map(([id,x])=>`<div class="card col" style="text-align:center"><b>Table ${esc(x.name)}</b><div class=qb id=qr-${id} style="margin:auto"></div><div class=row style="justify-content:center"><button class="btn sm s" data-act=cp data-id=${id}>Copy link</button><button class="btn sm s" data-act=pq data-id=${id}>Print</button><button class="btn sm s" data-act=op data-id=${id}>Open</button><button class="btn sm d" data-act=tDel data-id=${id}>Delete</button></div></div>`).join('')||'<p class=mu>No tables yet.</p>';
- Object.keys(t).forEach(id=>qr(id,lnk(id)))})}
-Object.assign(A,{cp:d=>navigator.clipboard.writeText(lnk(d.id==='menu'?0:d.id)).then(()=>toast('Link copied')),
- pq(d){const m=d.id==='menu',t=document.createElement('div'),w=open('','_blank');if(!w)return toast('Allow pop-ups to print','err');new QRCode(t,{text:lnk(m?0:d.id),width:420,height:420,correctLevel:QRCode.CorrectLevel.M});w.document.write(`<body style="text-align:center;font-family:sans-serif;padding:20px"><h1 style="margin:0">${esc(S.hotel.name)}</h1><h2>${m?'Our Menu':'Table '+esc(S.t[d.id].name)}</h2><div style="display:inline-block;padding:16px;background:#fff"><img src="${t.querySelector('canvas').toDataURL()}" width=320></div><p style="font-size:18px">Scan with your phone camera to view the menu${m?'':' &amp; order'}</p><script>onload=()=>print()<\/script>`);w.document.close()},
- tDel:d=>confirm('Delete this table?')&&run(()=>remove(ref(db,`tables/${S.hid}/${d.id}`)))});
-F.table=(d,f)=>run(async()=>{await set(push(ref(db,'tables/'+S.hid)),{name:d.name.trim(),token:crypto.randomUUID().replace(/-/g,'').slice(0,12)});f.reset();return 1});
-
-const roleOpts=()=>`<option>chef<option>cashier<option>waiter${S.role==='owner'?'<option>manager':''}`;
-async function mkStaff(name,role,id,pw){id=String(id).trim().toLowerCase();
- if(!/^[a-z0-9._-]{3,20}$/.test(id))throw Error('Login ID: 3-20 characters, only letters, numbers, . _ -');
- if(String(pw).length<6)throw Error('Password must be at least 6 characters');
- if(role==='manager'&&S.role!=='owner')throw Error('Only the owner can create a manager');
- const sa=getAuth(initializeApp(firebaseConfig,'s'+Date.now()));let user;
- try{({user}=await createUserWithEmailAndPassword(sa,id+SD,pw))}catch(e){if(e.code==='auth/email-already-in-use')throw Error('This Login ID is already taken. Choose another ID.');throw e}
- await signOut(sa);
- await update(ref(db),{['users/'+user.uid]:{role,hotelId:S.hid,name:name.trim()},[`staff/${S.hid}/${user.uid}`]:{name:name.trim(),role,login:id}});return id}
-const credBox=(t,id,pw)=>modal(`<h3>${t}</h3><p class=mu>Give these to the staff member. Passwords are never saved or shown again. They can change it later from "My password".</p><p style="margin:12px 0"><b>Login ID:</b> ${esc(id)}<br><b>Password:</b> ${esc(pw)}</p><div class=row><button class="btn s" data-act=cpt data-t="Login ID: ${esc(id)}&#10;Password: ${esc(pw)}">Copy</button><button class=btn data-act=cm>Done</button></div>`);
-function staff(){$('#pg').innerHTML=`<h2>Staff</h2><form class="card" data-f=staff style="margin:12px 0"><h3>Create staff account</h3><p class=mu style="margin-bottom:10px">You decide the Login ID and password for each staff member.</p><div class=g2><div><label>Staff name</label><input name=name required></div><div><label>Role</label><select name=role>${roleOpts()}</select></div><div><label>Login ID (3-20, letters/numbers)</label><input name=id required pattern="[A-Za-z0-9._-]{3,20}" placeholder="e.g. ram.waiter" autocapitalize=off autocomplete=off></div><div><label>Password (min 6)</label><input name=pw required minlength=6 autocomplete=off></div></div><button class=btn>Create account</button></form><div class="card tw"><table id=ls></table></div>`;
- sub('staff/'+S.hid,s=>{S.sf=s;$('#ls').innerHTML='<tr><th>Name<th>Role<th>Login ID<th></tr>'+Object.entries(s).map(([id,x])=>`<tr><td>${esc(x.name)}<td>${x.role}<td>${esc(x.login)}<td>${x.role==='manager'&&S.role!=='owner'?'':`<button class="btn sm s" data-act=sReset data-id=${id}>New ID / password</button> `}<button class="btn sm d" data-act=sDel data-id=${id}>Remove</button>`).join('')||'<tr><td colspan=4 class=mu>No staff yet.'})}
-Object.assign(A,{sDel:d=>confirm('Remove this staff member? They will not be able to use the app.')&&run(()=>update(ref(db),{[`staff/${S.hid}/${d.id}`]:null,['users/'+d.id]:null})),
- sReset(d){const x=S.sf[d.id];modal(`<form data-f=sreset><h3>New login for ${esc(x.name)}</h3><p class=mu style="margin-bottom:10px">Use this when a password is forgotten. The old login stops working. Choose a new Login ID (old one stays reserved) and a new password.</p><input type=hidden name=uid value="${d.id}"><input type=hidden name=name value="${esc(x.name)}"><input type=hidden name=role value="${esc(x.role)}"><label>New Login ID</label><input name=id required pattern="[A-Za-z0-9._-]{3,20}" value="${esc(x.login)}2" autocapitalize=off><label>New password (min 6)</label><input name=pw required minlength=6 autocomplete=off><div class=row><button type=button class="btn s" data-act=cm>Cancel</button><button class=btn>Save</button></div></form>`)}});
-F.staff=(d,f)=>run(async()=>{const id=await mkStaff(d.name,d.role,d.id,d.pw);f.reset();credBox('Account created',id,d.pw);return 1});
-F.sreset=d=>run(async()=>{const id=await mkStaff(d.name,d.role,d.id,d.pw);await update(ref(db),{[`staff/${S.hid}/${d.uid}`]:null,['users/'+d.uid]:null});credBox('New login saved',id,d.pw);return 1});
-
-function billing(){const h=S.hotel,[l,c]=st(h),d=Math.max(0,Math.ceil((h.expires-Date.now())/DAY));
- $('#pg').innerHTML=`<h2>Billing & Plan</h2><div class=card style="margin:12px 0"><span class="bd ${c}">${l}</span> <b>${d} day(s) left</b> · expires ${new Date(h.expires).toLocaleDateString()}${S.locked?'<p style="color:var(--er);margin-top:8px"><b>Your subscription has expired.</b> The dashboard is locked. Choose a plan, pay, and submit your transaction ID to continue.</p>':''}</div><div id=pl class=grid></div><div class=card style="margin:14px 0"><h3>Payment details</h3><pre id=pi style="white-space:pre-wrap;font:inherit;margin-bottom:12px"></pre><div id=pq></div><form data-f=pay><label>Plan</label><select name=plan id=psel></select><label>Transaction ID</label><input name=txn required><label>Payment screenshot * (eSewa / Khalti / bank ko receipt)</label><input name=shot type=file accept="image/*" required><button class=btn>Submit payment</button></form></div><div class="card tw"><table id=hs></table></div>`;
- sub('settings',s=>{const p=plans(s);$('#pl').innerHTML=Object.values(p).map(x=>`<div class="card stat"><small class=mu>${x.n} · ${x.d} days</small><b>${Rs(x.p)}</b></div>`).join('');$('#psel').innerHTML=Object.entries(p).map(([k,x])=>`<option value=${k}>${x.n} — ${Rs(x.p)}`).join('');$('#pi').textContent=s.pay||'Payment details have not been added yet.';$('#pq').innerHTML=/^https?:\/\//.test(s.payQr||'')?`<img src="${esc(s.payQr)}" alt="Payment QR" style="width:200px;max-width:100%;border-radius:12px;background:#fff;padding:8px;margin:4px 0 14px;display:block">`:''});
- sub('payments/'+S.hid,p=>$('#hs').innerHTML='<tr><th>Date<th>Plan<th>Amount<th>Txn ID<th>Status</tr>'+Object.values(p).sort((a,b)=>b.ts-a.ts).map(x=>`<tr><td>${new Date(x.ts).toLocaleDateString()}<td>${x.plan}<td>${Rs(x.amount)}<td>${esc(x.txn)}<td><span class="bd ${x.status==='approved'?'ok':x.status==='rejected'?'er':'wa'}">${x.status}</span>`).join(''))}
-const shrink=f=>new Promise((res,rej)=>{if(!f||!f.size)return rej(Error('Payment screenshot upload garnus'));const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};img.onerror=()=>rej(Error('Image padhna mildaina'));img.src=u});
-F.pay=(d,f)=>run(async()=>{const p=plans((await get(ref(db,'settings'))).val()||{})[d.plan];const shot=await shrink(d.shot);const r=push(ref(db,'payments/'+S.hid));await set(ref(db,'payshots/'+S.hid+'/'+r.key),shot);await set(r,{txn:d.txn.trim(),plan:p.n,days:p.d,amount:p.p,status:'pending',hasShot:true,ts:Date.now()});f.reset();toast('Submitted — awaiting approval');return 1});
-A.shot=async d=>{const v=(await get(ref(db,'payshots/'+d.h+'/'+d.id))).val();modal(v?`<h3>Payment screenshot</h3><img src="${v}" alt="Payment screenshot" style="width:100%;border-radius:12px;margin-top:8px">`:'<h3>No screenshot found</h3>')};
-
-function settings(){const h=S.hotel,f=(n,l,v,x='')=>`<label>${l}</label><input name=${n} value="${esc(v)}" ${x}>`;$('#pg').innerHTML=`<h2>Settings</h2><form class=card data-f=set style="max-width:560px;margin-top:12px"><h3>Restaurant details</h3>${f('name','Restaurant name',h.name,'required')}${f('owner','Owner name',h.owner)}<div class=g2><div>${f('phone','Phone',h.phone)}</div><div>${f('pan','PAN / VAT number',h.pan)}</div></div>${f('address','Address',h.address)}<h3 style="margin-top:8px">Sales report</h3>${f('wa','Owner WhatsApp number (reports are sent here)',h.wa||'','type=tel')}<h3 style="margin-top:8px">Tax</h3><div class=g2><div>${f('vat','VAT %',h.vat??13,'type=number min=0 step=any')}</div><div>${f('svc','Service charge %',h.svc??10,'type=number min=0 step=any')}</div></div><div class=g2><div>${f('roomTax','Hotel room VAT %',h.roomTax??0,'type=number min=0 step=any')}</div><div>${f('roomSvcTax','Hotel room service charge %',h.roomSvcTax??0,'type=number min=0 step=any')}</div></div><h3 style="margin-top:8px">Online payment</h3>${f('payName','Payment account name (eSewa/Khalti)',h.payName||'')}${f('payQr','Payment QR image URL',h.payQr||'')}${f('appUrl','Public app URL (for QR links)',h.appUrl||'',`placeholder="https://www.yourdomain.com"`)}<button class=btn>Save settings</button></form>`}
-F.set=d=>run(async()=>{await update(ref(db,'hotels/'+S.hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),pan:(d.pan||'').trim(),address:d.address.trim(),wa:d.wa.trim(),vat:+d.vat||0,svc:+d.svc||0,roomTax:+d.roomTax||0,roomSvcTax:+d.roomSvcTax||0,payName:d.payName.trim(),payQr:d.payQr.trim(),appUrl:d.appUrl.trim()});toast('Saved');return 1});
-
-// रिपोर्ट र अन्य पेजहरू (काँटछाँट गरिएको)
-function reports(){$('#pg').innerHTML=`<h2>Reports</h2>${waBtns()}<div class=dg2><div class=card><h3>Daily</h3><div id=rd></div></div><div class=card><h3>Weekly</h3><div id=rw></div></div><div class=card><h3>Monthly</h3><div id=rm></div></div></div>`;sub('orders/'+S.hid,o=>{S.ro=o;const a=Object.values(o),t=T0();const s=sum(a,t,t+DAY),w=sum(a,t-6*DAY,t+DAY),m=sum(a,new Date(t).setDate(1),t+DAY);$('#rd').innerHTML=`<b>${Mv(s.sales)}</b><div class=mu>${s.n} orders</div>`;$('#rw').innerHTML=`<b>${Mv(w.sales)}</b><div class=mu>${w.n} orders</div>`;$('#rm').innerHTML=`<b>${Mv(m.sales)}</b><div class=mu>${m.n} orders</div>`})}
-function orders(){$('#pg').innerHTML='<h2>Orders</h2><div id=ls></div>';sub('orders/'+S.hid,o=>{S.ord=o;$('#ls').innerHTML=Object.entries(o).sort((a,b)=>b[1].ts-a[1].ts).map(([id,x])=>`<div class=card style="margin:8px 0"><div class=row><b>Table ${esc(x.table)}</b><span class="bd ${x.status==='cancelled'?'er':x.pay?'ok':'wa'}">${x.status}${x.pay?' · paid':''}</span></div><div class=mu>${new Date(x.ts).toLocaleString()}</div><div>${(x.items||[]).map(i=>esc(i.name)+' x'+i.qty).join(', ')}</div><div class=row><b>${Rs(x.total)}</b><div>${x.status==='pending'?`<button class="btn sm s" data-act=adv data-s=${x.status} data-id=${id}>Accept</button>`:''}<button class="btn sm s" data-act=bill data-id=${id}>Bill</button></div></div></div>`).join('')||'<p class=mu>No orders yet.</p>'})}
-function pos(){$('#pg').innerHTML='<h2>POS</h2><p class=mu>POS page (simplified).</p>'}
-function kitchen(){$('#pg').innerHTML='<h2>Kitchen</h2><div id=ls></div>';sub('orders/'+S.hid,o=>{$('#ls').innerHTML=Object.values(o).filter(x=>x.status==='pending'||x.status==='accepted').map(x=>`<div class=card><b>Table ${esc(x.table)}</b><div>${(x.items||[]).map(i=>esc(i.name)+' x'+i.qty).join(', ')}</div></div>`).join('')||'<p class=mu>No pending orders.</p>'})}
-function rooms(){$('#pg').innerHTML='<h2>Rooms</h2><p class=mu>Room management (simplified).</p>'}
-function bookings(){$('#pg').innerHTML='<h2>Bookings</h2><p class=mu>Bookings (simplified).</p>'}
-function roomMenu(){$('#pg').innerHTML='<h2>Room Menu</h2><p class=mu>Room menu (simplified).</p>'}
 </script>
 </body>
 </html>
