@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>HIMAL : POS | Test Login</title>
+<title>HIMAL : POS | Secure Login</title>
 <link rel="icon" href="https://imgsharehub.com/i/t3ruwtyx.webp">
+
+<!-- EmailJS SDK v4 -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // EmailJS Initialization
+  emailjs.init('le4U1nXEOomWNvZsl');
+</script>
+
 <style>
 :root{--bg:#0b0b0b;--cd:#121212;--tx:#f5f5f5;--mu:#8a8a8a;--br:#262626;--pr:#f5b335;--btx:#111;--er:#b91c1c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -26,7 +34,6 @@ input,button{font:inherit;color:inherit}
 .axbtn:disabled{opacity:0.5;cursor:not-allowed}
 .axlink{display:block;margin-top:18px;color:#f5f5f5;font-weight:700;text-decoration:none;font-size:14px;cursor:pointer}
 .axlink:hover{text-decoration:underline}
-.axfoot{margin-top:20px;font-size:11px;color:var(--mu);letter-spacing:1px}
 .axbrandb{margin-top:26px;padding-top:16px;border-top:1px solid #2a2a2a;text-align:center;display:flex;flex-direction:column;gap:5px}
 .axbrandb b{font-size:15px;letter-spacing:4px;color:#f5f5f5;font-family:Georgia,serif;font-weight:600}
 .axbrandb span{font-size:11px;letter-spacing:2px;color:#8a8a8a;text-transform:uppercase}
@@ -43,18 +50,21 @@ input,button{font:inherit;color:inherit}
 #app{display:none}
 .dash{padding:20px;max-width:600px;margin:0 auto}
 .dash .card{background:#121212;border:1px solid #262626;border-radius:16px;padding:20px;margin-bottom:16px}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:50}
+.modal.on{display:grid}
+.modal .card{background:#121212;border:1px solid #262626;border-radius:16px;padding:24px;width:100%;max-width:400px}
 </style>
 </head>
 <body>
 
 <div id="app"></div>
-<div id="md" style="position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:50"></div>
+<div id="md" class="modal"></div>
 <div id="toasts"></div>
 <div id="ld"><i></i></div>
 
 <script type="module">
 // ==========================================
-// १. Firebase Configuration (तपाईंको Key)
+// १. Configuration
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",
@@ -69,9 +79,11 @@ const firebaseConfig = {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getDatabase(app);
 
 // ==========================================
 // २. Helper Functions
@@ -86,6 +98,11 @@ const toast = (m, t = '') => {
     $('#toasts').append(e);
     setTimeout(() => e.remove(), 3500);
 };
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const modal = (h) => {
+    $('#md').innerHTML = h ? `<div class="card">${h}</div>` : '';
+    $('#md').classList.toggle('on', !!h);
+};
 
 const ERR = {
     'auth/invalid-credential': 'गलत इमेल वा पासवर्ड',
@@ -93,21 +110,103 @@ const ERR = {
     'auth/email-already-in-use': 'यो इमेल पहिले नै दर्ता भइसकेको छ',
     'auth/weak-password': 'पासवर्ड कमजोर छ (कम्तिमा ६ अक्षर)',
     'auth/network-request-failed': 'नेटवर्कमा समस्या छ',
-    'auth/too-many-requests': 'धेरै पटक प्रयास भयो। पछि प्रयास गर्नुहोस्',
-    'auth/operation-not-allowed': 'Firebase मा Email/Password Sign-in सक्षम गर्नुहोस्'
+    'auth/too-many-requests': 'धेरै पटक प्रयास भयो। पछि प्रयास गर्नुहोस्'
 };
 
-// ==========================================
-// ३. UI Render Functions
-// ==========================================
 const MARK = `<img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy="no-referrer">`;
 
-function renderLogin(reg = false) {
-    const pwField = (name, label, autocomplete) => `
-        <label>${label}</label>
-        <input name="${name}" type="password" required minlength="${reg ? 6 : 6}" autocomplete="${autocomplete}">
-    `;
+// ==========================================
+// ३. OTP Logic (EmailJS)
+// ==========================================
+let PENDING_USER = null;
+
+async function sendOTP(user) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    // Hash the code and save to Firebase with 10 min expiry
+    await set(ref(db, `users/${user.uid}/otp`), {
+        h: await sha(code + user.uid),
+        exp: Date.now() + 10 * 60 * 1000,
+        tries: 0
+    });
     
+    // Send via EmailJS (v4 syntax)
+    try {
+        await emailjs.send(
+            'service_4d9rlai',
+            'template_9yw1l8s',
+            { to_email: user.email, code: code },
+            'le4U1nXEOomWNvZsl'
+        );
+    } catch (e) {
+        throw Error('कोड इमेल पठाउन सकिएन: ' + (e.text || e.message));
+    }
+}
+
+async function verifyOTP(user, input) {
+    const snap = await get(ref(db, `users/${user.uid}/otp`));
+    const o = snap.val();
+    
+    if (!o || Date.now() > o.exp) throw Error('कोडको समय सकियो। फेरि लगइन गर्नुहोस्।');
+    if (o.tries >= 3) throw Error('धेरै गलत प्रयास। फेरि लगइन गर्नुहोस्।');
+    
+    if (await sha(String(input).trim() + user.uid) !== o.h) {
+        await set(ref(db, `users/${user.uid}/otp/tries`), o.tries + 1);
+        throw Error('कोड गलत छ।');
+    }
+    
+    // Success - clear OTP
+    await set(ref(db, `users/${user.uid}/otp`), null);
+}
+
+function showOTPModal(email) {
+    modal(`
+        <form id="otpForm">
+            <h3 style="margin-bottom:10px;">Verification Code</h3>
+            <p style="color:#8a8a8a;margin-bottom:15px;font-size:14px;">कोड पठाइएको छ: <b>${esc(email)}</b>. १० मिनेट भित्र हाल्नुहोस्।</p>
+            <label style="font-size:12px;color:#8a8a8a;">6-digit code</label>
+            <input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" style="width:100%;height:48px;font-size:20px;text-align:center;letter-spacing:5px;margin:6px 0 15px;border-radius:12px;background:#1c1c1c;border:1px solid #333;color:#fff;">
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" id="cancelOtp" style="background:#333;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;">Cancel</button>
+                <button type="button" id="resendOtp" style="background:#444;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;">Resend</button>
+                <button type="submit" style="background:#f5b335;color:#111;border:0;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Verify</button>
+            </div>
+        </form>
+    `);
+
+    $('#cancelOtp').onclick = () => { modal(); signOut(auth); };
+    
+    $('#resendOtp').onclick = async () => {
+        busy(1);
+        try {
+            await sendOTP(PENDING_USER);
+            toast('नयाँ कोड पठाइयो');
+        } catch (e) {
+            toast(e.message, 'err');
+        } finally {
+            busy(0);
+        }
+    };
+
+    $('#otpForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const code = new FormData(e.target).get('code');
+        busy(1);
+        try {
+            await verifyOTP(PENDING_USER, code);
+            modal();
+            renderDashboard(PENDING_USER);
+        } catch (e) {
+            toast(e.message, 'err');
+        } finally {
+            busy(0);
+        }
+    };
+}
+
+// ==========================================
+// ४. UI Render Functions
+// ==========================================
+function renderLogin(reg = false) {
     $('#app').innerHTML = `
     <div class="ax">
         <div class="axcol">
@@ -117,19 +216,16 @@ function renderLogin(reg = false) {
                 <p class="axs">${reg ? 'Register a new account' : 'Sign in to your account'}</p>
                 
                 <form class="axf" id="authForm">
-                    ${reg ? `
-                        <div class="axrow">
-                            <div><label>Full Name</label><input name="name" required></div>
-                            <div><label>Phone</label><input name="phone" type="tel" required></div>
-                        </div>
-                    ` : ''}
-                    
                     <label>Email</label>
                     <input name="email" type="email" required autocomplete="email">
                     
-                    ${pwField('pw', 'Password', 'current-password')}
+                    <label>Password</label>
+                    <input name="pw" type="password" required minlength="6" autocomplete="current-password">
                     
-                    ${reg ? pwField('pw2', 'Confirm Password', 'new-password') : ''}
+                    ${reg ? `
+                        <label>Confirm Password</label>
+                        <input name="pw2" type="password" required minlength="6" autocomplete="new-password">
+                    ` : ''}
                     
                     <button type="submit" class="axbtn" id="submitBtn">${reg ? 'Register' : 'Sign In'}</button>
                 </form>
@@ -146,14 +242,11 @@ function renderLogin(reg = false) {
     
     $('#app').style.display = 'block';
 
-    // Toggle Login/Register
     $('#toggleAuth').onclick = () => renderLogin(!reg);
 
-    // Form Submit
     $('#authForm').onsubmit = async (e) => {
         e.preventDefault();
-        const fd = new FormData(e.target);
-        const data = Object.fromEntries(fd.entries());
+        const data = Object.fromEntries(new FormData(e.target).entries());
         
         if (reg && data.pw !== data.pw2) {
             return toast('पासवर्डहरू मिलेनन्', 'err');
@@ -166,13 +259,26 @@ function renderLogin(reg = false) {
 
         try {
             if (reg) {
-                // Register
-                const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.pw);
-                toast('Account created successfully!');
+                await createUserWithEmailAndPassword(auth, data.email, data.pw);
+                toast('Account created! Please log in.');
+                renderLogin(false);
             } else {
-                // Login
-                await signInWithEmailAndPassword(auth, data.email, data.pw);
-                toast('Logged in successfully!');
+                const userCredential = await signInWithEmailAndPassword(auth, data.email, data.pw);
+                const user = userCredential.user;
+                
+                // Check if device is already verified
+                const deviceId = localStorage.getItem('did') || crypto.randomUUID();
+                localStorage.setItem('did', deviceId);
+                const isVerified = (await get(ref(db, `users/${user.uid}/devices/${deviceId}`))).val();
+                
+                if (isVerified) {
+                    renderDashboard(user);
+                } else {
+                    PENDING_USER = user;
+                    await sendOTP(user);
+                    toast('Verification code sent to your email!');
+                    showOTPModal(user.email);
+                }
             }
         } catch (error) {
             toast(ERR[error.code] || error.message, 'err');
@@ -185,11 +291,15 @@ function renderLogin(reg = false) {
 }
 
 function renderDashboard(user) {
+    // Mark device as verified
+    const deviceId = localStorage.getItem('did');
+    if (deviceId) set(ref(db, `users/${user.uid}/devices/${deviceId}`), { ts: Date.now() });
+
     $('#app').innerHTML = `
     <div class="dash">
         <div class="card">
             <h2>Dashboard</h2>
-            <p style="color:#8a8a8a;margin:10px 0;">तपाईं सफलतापूर्वक लगइन हुनुभयो।</p>
+            <p style="color:#8a8a8a;margin:10px 0;">तपाईं सफलतापूर्वक लगइन हुनुभयो। (OTP Verified)</p>
             <p><b>Email:</b> ${esc(user.email)}</p>
             <p><b>User ID:</b> ${esc(user.uid)}</p>
             <br>
@@ -202,13 +312,26 @@ function renderDashboard(user) {
 }
 
 // ==========================================
-// ४. Auth State Management
+// ५. Auth State Management
 // ==========================================
 onAuthStateChanged(auth, (user) => {
     busy(0);
-    if (user) {
-        renderDashboard(user);
-    } else {
+    if (user && !PENDING_USER) {
+        // Check if device is verified on reload
+        const deviceId = localStorage.getItem('did');
+        if (deviceId) {
+            get(ref(db, `users/${user.uid}/devices/${deviceId}`)).then(snap => {
+                if (snap.val()) renderDashboard(user);
+                else {
+                    PENDING_USER = user;
+                    sendOTP(user).then(() => showOTPModal(user.email)).catch(e => toast(e.message, 'err'));
+                }
+            });
+        } else {
+            PENDING_USER = user;
+            sendOTP(user).then(() => showOTPModal(user.email)).catch(e => toast(e.message, 'err'));
+        }
+    } else if (!user) {
         renderLogin(false);
     }
 });
