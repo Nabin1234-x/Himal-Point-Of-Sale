@@ -59,7 +59,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .axshow{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;height:36px;padding:0 12px;border:0;border-radius:9px;background:var(--cd);color:var(--pr);font-weight:700;font-size:13px;width:auto;cursor:pointer}
 .axbtn{width:100%;height:50px;margin-top:20px;border-radius:14px;font-size:16px}
 .axlink{display:block;margin-top:18px;color:var(--pr);font-weight:700;text-decoration:none;font-size:14px}
-.axfoot{margin-top:14px;font-size:11px;color:var(--mu)}
 .axrow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:480px){.axrow{grid-template-columns:1fr}.axc{padding:24px 20px;border-radius:20px}}
 body:has(.ax) #cn{display:none!important}
@@ -381,6 +380,7 @@ const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 const OWNER='nabinkhanal0007@gmail.com',SD='@staff.himalpos.com',DAY=864e5,OTP_TTL=10*60e3,RESEND_SEC=30;
 const EJS_SERVICE='service_4d9rlai',EJS_TEMPLATE='template_9yw1l8s',EJS_KEY='le4U1nXEOomWNvZsl';
 let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null,HK=[],HKID=null,RAF=0,PENDING=null,OTP_T=0;
+const P=new URLSearchParams(location.search);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
 HID=()=>localStorage.getItem('hideAmt')==='1',
 Mv=n=>HID()?'Rs. ••••••':Rs(n),
@@ -479,19 +479,18 @@ function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;const p='hote
 }
 function mergeRO(){S.ro={...(S.OO||{}),...incRows(S.II)};refresh()}
 
-/* ---------- Auth: sign-in -> 6-digit email code on new device -> dashboard ---------- */
+/* ---------- Auth ---------- */
 onAuthStateChanged(auth,u=>{
  if(REG)return;
  clr(1);modal();
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
  if(u&&!u.isAnonymous){
-  if(PENDING&&PENDING.uid===u.uid)return;   // waiting for the code: do not reload the dashboard
+  if(PENDING&&PENDING.uid===u.uid)return;   // code screen is showing: keep it, do not load the dashboard
   return run(()=>gate(u));
  }
  if(u)return signOut(auth);
  PENDING=null;login();
 });
-const P=new URLSearchParams(location.search);
 let DID=(()=>{try{let d=localStorage.getItem('did');if(!d){d=crypto.randomUUID();localStorage.setItem('did',d)}return d}catch{return 'nolocal'}})();
 const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))).val();
 
@@ -510,17 +509,19 @@ async function verifyCode(u,input){
  await set(ref(db,`users/${u.uid}/otp`),null);
 }
 
+/* Known device -> dashboard. New device -> code screen opens instantly, the email is sent in the background */
 async function gate(u){
  if(u.email.endsWith(SD))return route(u);
  if(await deviceKnown(u))return route(u);
  PENDING=u;
- try{await sendCode(u)}catch(e){PENDING=null;await signOut(auth);throw e}
- showOtp(u.email);
+ showOtp(u.email,true);
+ sendCode(u).then(()=>{toast('Code sent. Check your Gmail and Spam folder.');startOtpCooldown()})
+  .catch(e=>{toast(e.message,'err');startOtpCooldown()});
 }
 
 function lockSvg(){return `<svg viewBox="0 0 120 120" fill=none aria-hidden="true"><path d="M38 52V38a22 22 0 0 1 44 0v14" stroke="#9aa3b2" stroke-width="7" stroke-linecap="round"/><rect x="24" y="50" width="72" height="56" rx="12" fill="#161c2b" stroke="#f5b335" stroke-width="2.5"/><rect x="24" y="50" width="72" height="56" rx="12" fill="url(#g)" opacity=".35"/><circle cx="60" cy="74" r="6" fill="#f5b335"/><rect x="57" y="78" width="6" height="14" rx="3" fill="#f5b335"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5b335" stop-opacity=".6"/><stop offset="1" stop-color="#f5b335" stop-opacity="0"/></linearGradient></defs></svg>`}
 
-function showOtp(email){
+function showOtp(email,sending){
  modal();
  $('#app').innerHTML=`<div class=ax><div class="axc otp" id=otpCard>
   <div class=otp-lock>${lockSvg()}</div>
@@ -530,7 +531,7 @@ function showOtp(email){
    <div class=otp-row>${[0,1,2,3,4,5].map(i=>`<input class=otp-box data-i=${i} inputmode=numeric maxlength=1 pattern="[0-9]" aria-label="Digit ${i+1}" autocomplete=${i?'off':'one-time-code'}>`).join('')}</div>
    <input type=hidden name=code id=otpv>
   </form>
-  <div class=otp-cd id=otpCd></div>
+  <div class=otp-cd id=otpCd>${sending?'Sending code…':''}</div>
   <div class=otp-actions>
    <button type=button class="btn s" data-act=devcancel>Cancel</button>
    <button type=button class="btn" id=otpRe data-act=devresend disabled>Resend code</button>
@@ -538,7 +539,8 @@ function showOtp(email){
   <p class=otp-tip>Check your Inbox. Can't see it? Please check your <b>Spam</b> or <b>Junk</b> folder too.</p>
   <p class=otp-note>The code is valid for 10 minutes.</p>
  </div></div>`;
- wireOtp();startOtpCooldown();
+ wireOtp();
+ if(!sending)startOtpCooldown();
  const first=$('.otp-box');first&&first.focus();
 }
 
@@ -554,25 +556,30 @@ function wireOtp(){
    t.split('').forEach((c,k)=>{if(boxes[k])boxes[k].value=c});const next=boxes[Math.min(t.length,5)];next&&next.focus();sync()});
  });
 }
-function clearOtp(){document.querySelectorAll('.otp-box').forEach(b=>{b.value='';b.classList.remove('filled')});$('#otpv')&&($('#otpv').value='');const f=$('.otp-box');f&&f.focus()}
+function clearOtp(){document.querySelectorAll('.otp-box').forEach(b=>{b.value='';b.classList.remove('filled')});const v=$('#otpv');if(v)v.value='';const f=$('.otp-box');f&&f.focus()}
 function shakeOtp(){const c=$('#otpCard');if(!c)return;c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
 function startOtpCooldown(){
- clearInterval(OTP_T);let left=RESEND_SEC;const paint=()=>{const cd=$('#otpCd'),re=$('#otpRe');if(!cd){clearInterval(OTP_T);return}
+ clearInterval(OTP_T);let left=RESEND_SEC;
+ const paint=()=>{const cd=$('#otpCd'),re=$('#otpRe');if(!cd){clearInterval(OTP_T);return}
   if(left>0){cd.innerHTML=`Having trouble? Resend code in <b>${left}</b> sec`;if(re)re.disabled=true}
   else{cd.innerHTML='Having trouble? You can request a new code now.';if(re)re.disabled=false;clearInterval(OTP_T)}};
  paint();OTP_T=setInterval(()=>{left--;paint()},1000);
 }
 
 A.devcancel=()=>{clearInterval(OTP_T);PENDING=null;signOut(auth)};
-A.devresend=()=>run(async()=>{if(!PENDING)return;await sendCode(PENDING);toast('A new code was sent. Check your Spam folder too.');startOtpCooldown();return 1});
+A.devresend=()=>{
+ if(!PENDING)return;
+ const re=$('#otpRe');if(re)re.disabled=true;
+ const cd=$('#otpCd');if(cd)cd.innerHTML='Sending code…';
+ sendCode(PENDING).then(()=>{toast('A new code was sent. Check your Spam folder too.');startOtpCooldown()})
+  .catch(e=>{toast(e.message,'err');startOtpCooldown()});
+};
 F.devcode=async d=>{
  const u=PENDING;if(!u)return;
  const code=String(d.code||'').trim();
  if(code.length!==6){shakeOtp();return}
- busy(1);
  try{await verifyCode(u,code);PENDING=null;clearInterval(OTP_T);await route(u)}
- catch(e){toast(e.message,'err');shakeOtp();clearOtp();if(/too many|expired/i.test(e.message)){PENDING=null;await signOut(auth)}}
- finally{busy(0)}
+ catch(e){toast(e.message,'err');shakeOtp();clearOtp();if(/too many|expired/i.test(e.message)){PENDING=null;clearInterval(OTP_T);await signOut(auth)}}
 };
 
 async function route(u){S={uid:u.uid};
@@ -694,7 +701,7 @@ function pdfBuild(a,k){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Erro
 
 /* ---------- Company admin (owner email) ---------- */
 function admin(){$('#pg').innerHTML=`<div class=row><h2>Company Dashboard</h2><button class=btn data-act=plansM>Plans & payment info</button></div><div id=sx class=grid style="margin:12px 0"></div><h3>Payment requests</h3><div class="card tw" style="margin:8px 0 16px"><table id=pr></table></div><h3>Restaurants</h3><div class="card tw" style="margin-top:8px"><table id=ht></table></div>`;
- const D=S.d={hotels:{},pays:{},set:{}},draw=()=>{const ps=Object.entries(D.pays).flatMap(([h,o])=>Object.entries(o).map(([id,p])=>({...p,id,h}))).sort((a,b)=>b.ts-a.ts),hs=Object.entries(D.hotels);
+ const D=S.d={hotels:{},pays:{},set:{}},draw=()=>{const ps=Object.entries(D.pays).flatMap(([h,o])=>Object.entries(o||{}).map(([id,p])=>({...p,id,h}))).sort((a,b)=>b.ts-a.ts),hs=Object.entries(D.hotels);
  $('#sx').innerHTML=[['Total hotels',hs.length],['Active subscriptions',hs.filter(([,h])=>h.plan!=='trial'&&Date.now()<=h.expires).length],['Pending payments',ps.filter(p=>p.status==='pending').length],['Total revenue',Rs(ps.filter(p=>p.status==='approved').reduce((s,p)=>s+p.amount,0))]].map(([k,v])=>`<div class="card stat"><small class=mu>${k}</small><b>${v}</b></div>`).join('');
  $('#pr').innerHTML='<tr><th>Restaurant<th>Plan<th>Amount<th>Txn ID<th>Proof<th>Status<th></tr>'+ps.map(p=>`<tr><td>${esc(D.hotels[p.h]?.name)}<td>${p.plan}<td>${Rs(p.amount)}<td>${esc(p.txn)}<td>${p.hasShot?`<button class="btn sm s" data-act=shot data-h=${p.h} data-id=${p.id}>View</button>`:'—'}<td><span class="bd ${p.status==='approved'?'ok':p.status==='rejected'?'er':'wa'}">${p.status}</span><td>${p.status==='pending'?`<button class="btn sm g" data-act=apv data-h=${p.h} data-id=${p.id}>Approve</button> <button class="btn sm d" data-act=rej data-h=${p.h} data-id=${p.id}>Reject</button>`:''}`).join('');
  $('#ht').innerHTML='<tr><th>Restaurant<th>Owner<th>Contact<th>Status<th>Expires</tr>'+hs.map(([,h])=>{const[l,c]=st(h);return`<tr><td>${esc(h.name)}<td>${esc(h.owner)}<td>${esc(h.phone)}<br><small class=mu>${esc(h.email)}</small><td><span class="bd ${c}">${l}</span><td>${new Date(h.expires).toLocaleDateString()}`}).join('')};
