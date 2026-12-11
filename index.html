@@ -7,12 +7,20 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Himal%20POS%20by%20Nabin%20Khanal%22%2C%20%22short_name%22%3A%20%22HIMAL%20POS%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22orientation%22%3A%20%22any%22%2C%20%22background_color%22%3A%20%22%230b0b0b%22%2C%20%22theme_color%22%3A%20%22%230b0b0b%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22https%3A//imgsharehub.com/i/t3ruwtyx.webp%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/webp%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
 <link rel="apple-touch-icon" href="https://imgsharehub.com/i/t3ruwtyx.webp">
 <link rel="icon" href="https://imgsharehub.com/i/t3ruwtyx.webp">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
+<link rel="preconnect" href="https://imgsharehub.com">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js">
 <style>
 :root{--bg:#f6f5f2;--cd:#fff;--tx:#14130f;--mu:#77736a;--br:#e7e4dd;--pr:#14130f;--btx:#fff;--ac:#f5b335;--ok:#15803d;--er:#b91c1c;--wa:#b45309}
 [data-theme=dark]{--bg:#0b0b0b;--cd:#141414;--tx:#f5f5f5;--mu:#8a8a8a;--br:#262626;--pr:#f5b335;--btx:#111}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-ms-touch-action:manipulation}
-body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);transition:background .2s;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+body{font:14px/1.5 Inter,system-ui,"Segoe UI","Nirmala UI","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx);transition:background .2s;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
 input,textarea,select,.rc,.lx,.hb,pre,td,th,.tw{-webkit-user-select:text;user-select:text}
 h2,h3{margin-bottom:4px}.mu{color:var(--mu)}button,input,select,textarea{font:inherit;color:inherit}
 .card{background:var(--cd);border:1px solid var(--br);border-radius:14px;padding:16px;box-shadow:0 1px 3px #0001}
@@ -251,9 +259,10 @@ body:has(.ax) #cn{display:none!important}
 .axf label{color:#8a8a8a}
 .axf input{background:#1c1c1c;color:#f5f5f5;border-color:#333}
 .axbtn{background:#f5f5f5;color:#0a0a0a}
+.axbtn:disabled{opacity:.6}
 .axlink{color:#f5f5f5}
 .axcol{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
-.axland{position:relative;overflow:hidden;width:100%;max-width:420px;box-sizing:border-box;border-radius:26px;padding:42px 28px 36px;color:#f5f5f5;text-align:center;font-family:'Noto Sans Devanagari',Inter,system-ui,sans-serif;background:radial-gradient(420px 260px at 50% 0%,#f5b33514,transparent 70%),#0b0b0b;border:1px solid #1f1f1f;box-shadow:0 0 0 1px #000,0 40px 90px #000c}
+.axland{position:relative;overflow:hidden;width:100%;max-width:420px;box-sizing:border-box;border-radius:26px;padding:42px 28px 36px;color:#f5f5f5;text-align:center;background:radial-gradient(420px 260px at 50% 0%,#f5b33514,transparent 70%),#0b0b0b;border:1px solid #1f1f1f;box-shadow:0 0 0 1px #000,0 40px 90px #000c}
 .axland>*:not(.ridge){position:relative;z-index:1}
 .ridge{position:absolute;left:0;bottom:0;width:100%;height:120px;z-index:0;pointer-events:none}
 .axlogo{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:#1c1c1c;border:1px solid #333;display:grid;place-items:center}
@@ -273,7 +282,7 @@ body:has(.ax) #cn{display:none!important}
 .axgo:hover span{transform:translateX(4px)}
 .axlfoot{margin-top:18px;font-size:11px;letter-spacing:2px;color:#777}
 .axlfoot b{letter-spacing:4px;color:#bbb}
-.axland>*{animation:lrise .7s cubic-bezier(.2,.7,.2,1) both}
+.axland>*{animation:lrise .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes lrise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.axland>*{animation:none}}
 @media(max-width:599px){.axland{padding:32px 18px 28px}.axland h1{font-size:22px}}
@@ -362,25 +371,27 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .otp-actions .btn.s{background:transparent;color:#f5f5f5;border-color:#333}
 .otp-note{margin-top:14px;font-size:12px;color:#777}
 </style>
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script>emailjs.init('le4U1nXEOomWNvZsl');</script>
 </head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import{getDatabase,ref,onValue,get,set,update,push,remove}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+import{getDatabase,ref,onValue,get,set,update,push,remove,query,orderByChild,startAt}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
 
 /* Company owner: create this account once in Firebase Console > Authentication > Users */
-const OWNER='nabinkhanal0007@gmail.com',SD='@staff.himalpos.com',DAY=864e5,OTP_TTL=10*60e3,RESEND_SEC=30;
+const OWNER='nabinkhanal0007@gmail.com',SD='@staff.himalpos.com',DAY=864e5,OTP_TTL=10*60e3,RESEND_SEC=30,ORDER_WINDOW=30*DAY;
 const EJS_SERVICE='service_4d9rlai',EJS_TEMPLATE='template_9yw1l8s',EJS_KEY='le4U1nXEOomWNvZsl';
-let S={},C={},L=[],G=[],REG=0,IT,BT=null,ACX=null,HK=[],HKID=null,RAF=0,PENDING=null,OTP_T=0;
+const QR_SRC='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',PDF_SRC='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',MAIL_SRC='https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+let S={},C={},L=[],G=[],REG=0,IT,BT=null,BZ=0,ACX=null,HK=[],HKID=null,RAF=0,PENDING=null,OTP_T=0;
 const P=new URLSearchParams(location.search);
+
+/* Load optional libraries only when they are needed (keeps first paint fast) */
+const LIBS={};
+const loadScript=src=>LIBS[src]||(LIBS[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete LIBS[src];rej(Error('Could not load a required library. Check your internet connection.'))};document.head.append(s)}));
+const loadMail=async()=>{await loadScript(MAIL_SRC);if(!window.__ejsReady){emailjs.init(EJS_KEY);window.__ejsReady=1}};
+
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Rs=n=>'Rs. '+(+n||0).toLocaleString('en-IN'),
 HID=()=>localStorage.getItem('hideAmt')==='1',
 Mv=n=>HID()?'Rs. ••••••':Rs(n),
@@ -389,7 +400,8 @@ RSTX=h=>+(h&&h.roomSvcTax)||0,
 withTimeout=(p,ms=12000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('Request timed out. Check your connection.')),ms))]),
 sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join(''),
 toast=(m,t='')=>{const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3500)},
-busy=on=>$('#ld').classList.toggle('on',on),
+/* Overlay appears only if an action takes longer than 400ms, so quick actions feel instant */
+busy=on=>{clearTimeout(BZ);if(on)BZ=setTimeout(()=>$('#ld').classList.add('on'),400);else $('#ld').classList.remove('on')},
 ERR={'auth/invalid-credential':'Wrong email / staff ID or password','auth/invalid-email':'Please enter a valid email address','auth/email-already-in-use':'This email is already registered','auth/weak-password':'Password is too weak (minimum 6 characters)','auth/operation-not-allowed':'Enable Email/Password sign-in in Firebase Authentication','auth/operation-not-supported-in-this-environment':'Open the app over https:// or localhost, not from a local file','auth/network-request-failed':'Network error. Check your connection','auth/too-many-requests':'Too many attempts. Please try again later','auth/unauthorized-domain':'Add this domain under Authentication > Settings > Authorized domains','auth/requires-recent-login':'For security, sign out, sign in again, then change the password',PERMISSION_DENIED:'Permission denied. Check the Firebase database rules'},
 run=async f=>{busy(1);try{return await withTimeout(Promise.resolve().then(f))}catch(e){toast(ERR[e.code]||String(e.message).replace('Firebase: ',''),'err')}finally{busy(0)}},
 modal=h=>{$('#md').innerHTML=h?`<div class=card>${h}</div>`:'';$('#md').classList.toggle('on',!!h)},
@@ -452,7 +464,7 @@ billBox=(o,id)=>bill(o,id,S.hotel,S.name)+`<div class=row><button class="btn s" 
 pub=u=>/^https:\/\//i.test(u)&&!/^https:\/\/(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/i.test(u),
 qbase=()=>{const a=(S.hotel?.appUrl||'').trim(),h=location.origin+location.pathname;return pub(a)?a:pub(h)?h:a||h},
 lnk=id=>qbase()+'?hotel='+S.hid+(id?'&table='+id+'&token='+S.t[id].token:''),
-qr=(id,txt)=>{const e=$('#qr-'+id);if(!e)return;e.innerHTML='';try{new QRCode(e,{text:txt,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch{e.style.cssText='font-size:11px;line-height:1.3;max-width:150px;word-break:break-all;color:#b91c1c';e.textContent='QR error: link too long'}};
+qr=async(id,txt)=>{await loadScript(QR_SRC);const e=$('#qr-'+id);if(!e)return;e.innerHTML='';try{new QRCode(e,{text:txt,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch{e.style.cssText='font-size:11px;line-height:1.3;max-width:150px;word-break:break-all;color:#b91c1c';e.textContent='QR error: link too long'}};
 Object.assign(A,{bill(d){const o=(S.ord||{})[d.id];if(!o)return toast('Order not found','err');modal(billBox(o,d.id))},
  prt(d){const o=(S.ord||{})[d.id];if(!o)return;$('#pb').innerHTML=bill(o,d.id,S.hotel,S.name);setTimeout(()=>print(),80)},
  bpay:d=>run(async()=>{const pay={m:d.m,at:Date.now()};await update(ref(db,`orders/${S.hid}/${d.id}`),{pay,billRequested:null});S.ord[d.id]={...S.ord[d.id],pay,billRequested:null};A.bill(d);toast('Payment recorded');return 1}),
@@ -473,7 +485,8 @@ function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;const p='hote
  HK.push(onValue(ref(db,p+'/bookings'),s=>{S.bk=s.val()||{};refresh()}));
  HK.push(onValue(ref(db,p+'/income'),s=>{S.II=s.val()||{};mergeRO()}));
  HK.push(onValue(ref(db,'tables/'+S.hid),s=>{S.tbl=S.t=s.val()||{};refresh()}));
- HK.push(onValue(ref(db,'orders/'+S.hid),s=>{const all=s.val()||{};
+ /* only the last 30 days of orders are downloaded: much faster for busy restaurants */
+ HK.push(onValue(query(ref(db,'orders/'+S.hid),orderByChild('ts'),startAt(Date.now()-ORDER_WINDOW)),s=>{const all=s.val()||{};
   S.OO=S.ord=Object.fromEntries(Object.entries(all).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-500));
   beepChk(Object.values(S.OO).filter(x=>x.status==='pending').length);mergeRO()}));
 }
@@ -485,7 +498,7 @@ onAuthStateChanged(auth,u=>{
  clr(1);modal();
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
  if(u&&!u.isAnonymous){
-  if(PENDING&&PENDING.uid===u.uid)return;   // code screen is showing: keep it, do not load the dashboard
+  if(PENDING&&PENDING.uid===u.uid)return;
   return run(()=>gate(u));
  }
  if(u)return signOut(auth);
@@ -497,7 +510,7 @@ const deviceKnown=async u=>!!(await get(ref(db,`users/${u.uid}/devices/${DID}`))
 async function sendCode(u){
  const code=String(Math.floor(100000+Math.random()*900000));
  await set(ref(db,`users/${u.uid}/otp`),{h:await sha(code+u.uid),exp:Date.now()+OTP_TTL,tries:0});
- try{await emailjs.send(EJS_SERVICE,EJS_TEMPLATE,{to_email:u.email,code},EJS_KEY)}
+ try{await loadMail();await emailjs.send(EJS_SERVICE,EJS_TEMPLATE,{to_email:u.email,code},EJS_KEY)}
  catch(e){throw Error('Could not send the code email: '+((e&&(e.text||e.message))||'EmailJS error'))}
 }
 async function verifyCode(u,input){
@@ -602,20 +615,22 @@ A.start=()=>{GO=true;login()};
 A.toLogin=()=>login();
 A.toReg=()=>login(1);
 A.eye=(d,t)=>{const i=t.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide'};
-F.login=d=>run(async()=>{
- const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD,r=LK()[em]||{n:0,until:0},wait=(r.until||0)-Date.now();
- if(wait>0)throw Error('Too many wrong attempts. Try again in '+Math.ceil(wait/60000)+' min');
- try{await signInWithEmailAndPassword(auth,em,d.pw)}
- catch(e){
-  const bad=['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e.code);
-  if(!bad)throw e;
-  const n=(r.n||0)+1,locked=n>=5;
-  setLK(em,{n,until:locked?Date.now()+lockMin(n)*60000:0});
-  if(locked)throw Error('Too many wrong attempts. Locked for '+lockMin(n)+' min');
-  throw Error('Wrong password. '+(5-n)+' attempt(s) left before a temporary lock');
- }
- setLK(em,null);
-});
+/* Sign-in button shows its own state instead of a full-screen overlay */
+F.login=(d,f)=>{const b=f.querySelector('button');if(b){b.disabled=true;b.textContent='Signing in…'}
+ return run(async()=>{
+  const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD,r=LK()[em]||{n:0,until:0},wait=(r.until||0)-Date.now();
+  if(wait>0)throw Error('Too many wrong attempts. Try again in '+Math.ceil(wait/60000)+' min');
+  try{await signInWithEmailAndPassword(auth,em,d.pw)}
+  catch(e){
+   const bad=['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e.code);
+   if(!bad)throw e;
+   const n=(r.n||0)+1,locked=n>=5;
+   setLK(em,{n,until:locked?Date.now()+lockMin(n)*60000:0});
+   if(locked)throw Error('Too many wrong attempts. Locked for '+lockMin(n)+' min');
+   throw Error('Wrong password. '+(5-n)+' attempt(s) left before a temporary lock');
+  }
+  setLK(em,null);
+ }).finally(()=>{if(b){b.disabled=false;b.textContent='Sign in'}})};
 F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Error('This email is reserved');if(d.pw!==d.pw2)throw Error('Passwords do not match');REG=1;
  try{const{user}=await createUserWithEmailAndPassword(auth,em,d.pw),hid=push(ref(db,'hotels')).key,now=Date.now();
  await set(ref(db,'hotels/'+hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:(d.wa||d.phone).trim(),address:d.address.trim(),pan:(d.pan||'').trim(),ownerUid:user.uid,email:em,created:now,expires:now+7*DAY,plan:'trial',vat:13,svc:10,roomTax:0,roomSvcTax:0,appUrl:location.origin+location.pathname});
@@ -631,7 +646,7 @@ function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):(ACC[S.ro
  $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;
  hub();go()}
 const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h3>Subscription expired</h3><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
-const MARK=`<img class=logo-img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy=no-referrer>`;
+const MARK=`<img class=logo-img src="https://imgsharehub.com/i/t3ruwtyx.webp" alt="Himal POS" referrerpolicy=no-referrer width=50 height=50>`;
 const BN={dash:['Overview','Today at a glance'],orders:['Orders','Table & room orders'],pos:['Point of Sale','Take orders and bill'],menu:['Menu','Dishes, prices & photos'],tables:['Tables & QR','Table QR codes'],staff:['Staff','Accounts & roles'],reports:['Reports','Sales by period'],billing:['Billing & Plan','Subscription & payments'],settings:['Settings','Restaurant details & tax'],kitchen:['Kitchen','Pending & cooking orders'],admin:['Company Admin','Restaurants & payments'],rooms:['Rooms','Room status & check-in'],bookings:['Bookings','Stays & invoices'],roomMenu:['Room Menu','In-room dining items']};
 function banner(){const p=S.page,b=BN[p]||[LB[p]||'',''];const e=$('#bn');if(e)e.innerHTML=`<div class=pbn><div class=pbi>${ico(IC[p]||IC.dash)}</div><div><h2>${b[0]}</h2><small>${b[1]}</small></div></div>`}
 function go(){clr();S.pc=undefined;S.pageDraw=null;document.querySelectorAll('[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===S.page));banner();(S.locked&&S.role!=='owner'?lockMsg:PG[S.page])()}
@@ -658,7 +673,7 @@ payok:d=>run(async()=>{const pay={m:'Online',at:Date.now()};await update(ref(db,
 reqBill:d=>run(async()=>{await update(ref(db,`orders/${S.hid}/${d.id}`),{billRequested:true});toast('Bill requested. Cashier notified.');return 1}),
 pdl(){const f=S.pf;if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=f.file.name;a.click()},
 async pshare(){const f=S.pf;if(!f)return;if(navigator.canShare&&navigator.canShare({files:[f.file]})){try{await navigator.share({files:[f.file],text:f.msg,title:f.file.name})}catch{}}else{A.pdl();toast('PDF downloaded. Attach it in WhatsApp.')}},
-pdf:q=>run(async()=>{const a=Object.values(await loadOrders()),h=S.hotel||{},r=pdfBuild(a,q.k),
+pdf:q=>run(async()=>{const a=Object.values(await loadOrders()),h=S.hotel||{},r=await pdfBuild(a,q.k),
  fn='Sales-Report-'+(h.name||'Restaurant').replace(/[^\w]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.pdf',
  file=new File([r.doc.output('blob')],fn,{type:'application/pdf'}),
  msg=`Dear Boss,\n\nNamaste. Please find attached ${r.ttl.toLowerCase()} sales report of ${h.name} (${r.rng}).\n\nTotal sales: ${Rs(r.s.sales)}\nOrders: ${r.s.n}\n\nThank you.\nRespectfully,\n${r.who}`,n=waNum(h.wa);
@@ -666,7 +681,7 @@ pdf:q=>run(async()=>{const a=Object.values(await loadOrders()),h=S.hotel||{},r=p
  modal(`<h3>PDF report ready</h3><p class=mu>${esc(fn)}</p><pre style="white-space:pre-wrap;font:inherit;max-height:40vh;overflow:auto;background:var(--bg);padding:10px;border-radius:9px;margin:10px 0">${esc(msg)}</pre><div class=row><button class="btn s" data-act=cm>Close</button><button class="btn s" data-act=pdl>Download PDF</button><button class="btn wab" data-act=pshare>Share PDF</button></div>${n?`<p class=mu style="margin-top:10px;font-size:12px">Or open the owner's chat and attach the downloaded PDF: <a target=_blank rel=noopener href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" style="color:var(--pr);font-weight:600">Open WhatsApp</a></p>`:''}`);return 1})});
 
 const money=n=>'Rs. '+Rb(n);
-function pdfBuild(a,k){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Error('PDF library not loaded. Check your internet connection.');
+async function pdfBuild(a,k){await loadScript(PDF_SRC);const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Error('PDF library not loaded. Check your internet connection.');
  const t=T0(),h=S.hotel||{},lo=k==='y'?t-DAY:k==='t'?t:t-6*DAY,hi=k==='y'?t:t+DAY,
  ttl=k==='t'?"Today's":k==='y'?"Yesterday's":'Last 7 Days',
  rng=k==='w'?fd(lo)+' - '+fd(t)+' '+new Date(t).getFullYear():new Date(lo).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}),
@@ -776,7 +791,7 @@ function tables(){const b=qbase();$('#pg').innerHTML=`<h2>Tables & QR</h2>${pub(
  sub('tables/'+S.hid,t=>{S.t=t;$('#ls').innerHTML=Object.entries(t).map(([id,x])=>`<div class="card col" style="text-align:center"><b>Table ${esc(x.name)}</b><div class=qb id=qr-${id} style="margin:auto"></div><div class=row style="justify-content:center"><button class="btn sm s" data-act=cp data-id=${id}>Copy link</button><button class="btn sm s" data-act=pq data-id=${id}>Print</button><button class="btn sm s" data-act=op data-id=${id}>Open</button><button class="btn sm d" data-act=tDel data-id=${id}>Delete</button></div></div>`).join('')||'<p class=mu>No tables yet.</p>';
  Object.keys(t).forEach(id=>qr(id,lnk(id)))})}
 Object.assign(A,{cp:d=>navigator.clipboard.writeText(lnk(d.id==='menu'?0:d.id)).then(()=>toast('Link copied')),
- pq(d){const m=d.id==='menu',t=document.createElement('div'),w=open('','_blank');if(!w)return toast('Allow pop-ups to print','err');new QRCode(t,{text:lnk(m?0:d.id),width:420,height:420,correctLevel:QRCode.CorrectLevel.M});w.document.write(`<body style="text-align:center;font-family:sans-serif;padding:20px"><h1 style="margin:0">${esc(S.hotel.name)}</h1><h2>${m?'Our Menu':'Table '+esc(S.t[d.id].name)}</h2><div style="display:inline-block;padding:16px;background:#fff"><img src="${t.querySelector('canvas').toDataURL()}" width=320></div><p style="font-size:18px">Scan with your phone camera to view the menu${m?'':' &amp; order'}</p><script>onload=()=>print()<\/script>`);w.document.close()},
+ async pq(d){const m=d.id==='menu',w=open('','_blank');if(!w)return toast('Allow pop-ups to print','err');await loadScript(QR_SRC);const t=document.createElement('div');new QRCode(t,{text:lnk(m?0:d.id),width:420,height:420,correctLevel:QRCode.CorrectLevel.M});w.document.write(`<body style="text-align:center;font-family:sans-serif;padding:20px"><h1 style="margin:0">${esc(S.hotel.name)}</h1><h2>${m?'Our Menu':'Table '+esc(S.t[d.id].name)}</h2><div style="display:inline-block;padding:16px;background:#fff"><img src="${t.querySelector('canvas').toDataURL()}" width=320></div><p style="font-size:18px">Scan with your phone camera to view the menu${m?'':' &amp; order'}</p><script>onload=()=>print()<\/script>`);w.document.close()},
  tDel:d=>confirm('Delete this table?')&&run(()=>remove(ref(db,`tables/${S.hid}/${d.id}`)))});
 F.table=(d,f)=>run(async()=>{await set(push(ref(db,'tables/'+S.hid)),{name:d.name.trim(),token:crypto.randomUUID().replace(/-/g,'').slice(0,12)});f.reset();return 1});
 
