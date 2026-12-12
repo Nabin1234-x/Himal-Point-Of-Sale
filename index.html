@@ -371,7 +371,6 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .otp-actions .btn.s{background:transparent;color:#f5f5f5;border-color:#333}
 .otp-note{margin-top:14px;font-size:12px;color:#777}
 </style>
-<script src="https://www.google.com/recaptcha/enterprise.js?render=6Lc7V0UuAAAAADx3mONo8lYc3W6_C_k1FjULZeJs" async defer></script>
 </head><body>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script type="module">
@@ -379,20 +378,7 @@ const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomai
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInAnonymously,signOut,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getDatabase,ref,onValue,get,set,update,push,remove,query,orderByChild,startAt}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
 const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getDatabase(fb);
-
-/* ---------- reCAPTCHA Enterprise (site key is public; token is verified on the backend) ---------- */
-const RECAPTCHA_KEY='6Lc7V0UuAAAAADx3mONo8lYc3W6_C_k1FjULZeJs';
-const fnsClient=getFunctions(fb);
-async function captcha(action){
- for(let i=0;i<50&&!(window.grecaptcha&&grecaptcha.enterprise);i++)await new Promise(r=>setTimeout(r,100));
- if(!(window.grecaptcha&&grecaptcha.enterprise))throw Error('Security check load bhayena. Page refresh garnus.');
- await new Promise(r=>grecaptcha.enterprise.ready(r));
- const token=await grecaptcha.enterprise.execute(RECAPTCHA_KEY,{action});
- const res=await httpsCallable(fnsClient,'verifyRecaptcha')({token,action});
- return res.data;
-}
 
 /* Company owner: create this account once in Firebase Console > Authentication > Users */
 const OWNER='nabinkhanal0007@gmail.com',SD='@staff.himalpos.com',DAY=864e5,OTP_TTL=10*60e3,RESEND_SEC=30,ORDER_WINDOW=30*DAY;
@@ -629,10 +615,9 @@ A.start=()=>{GO=true;login()};
 A.toLogin=()=>login();
 A.toReg=()=>login(1);
 A.eye=(d,t)=>{const i=t.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide'};
-/* Sign-in: reCAPTCHA check first, then password. Button shows its own state. */
+/* Sign-in button shows its own state instead of a full-screen overlay */
 F.login=(d,f)=>{const b=f.querySelector('button');if(b){b.disabled=true;b.textContent='Signing in…'}
  return run(async()=>{
-  await captcha('LOGIN');
   const id=d.id.trim().toLowerCase(),em=id.includes('@')?id:id+SD,r=LK()[em]||{n:0,until:0},wait=(r.until||0)-Date.now();
   if(wait>0)throw Error('Too many wrong attempts. Try again in '+Math.ceil(wait/60000)+' min');
   try{await signInWithEmailAndPassword(auth,em,d.pw)}
@@ -646,10 +631,7 @@ F.login=(d,f)=>{const b=f.querySelector('button');if(b){b.disabled=true;b.textCo
   }
   setLK(em,null);
  }).finally(()=>{if(b){b.disabled=false;b.textContent='Sign in'}})};
-/* Registration: reCAPTCHA check first */
-F.reg=d=>run(async()=>{
- await captcha('REGISTER');
- const em=d.id.trim().toLowerCase();if(em===OWNER)throw Error('This email is reserved');if(d.pw!==d.pw2)throw Error('Passwords do not match');REG=1;
+F.reg=d=>run(async()=>{const em=d.id.trim().toLowerCase();if(em===OWNER)throw Error('This email is reserved');if(d.pw!==d.pw2)throw Error('Passwords do not match');REG=1;
  try{const{user}=await createUserWithEmailAndPassword(auth,em,d.pw),hid=push(ref(db,'hotels')).key,now=Date.now();
  await set(ref(db,'hotels/'+hid),{name:d.name.trim(),owner:d.owner.trim(),phone:d.phone.trim(),wa:(d.wa||d.phone).trim(),address:d.address.trim(),pan:(d.pan||'').trim(),ownerUid:user.uid,email:em,created:now,expires:now+7*DAY,plan:'trial',vat:13,svc:10,roomTax:0,roomSvcTax:0,appUrl:location.origin+location.pathname});
  await set(ref(db,'users/'+user.uid),{role:'owner',hotelId:hid,name:d.owner.trim()});
