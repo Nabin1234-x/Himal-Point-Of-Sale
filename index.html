@@ -378,9 +378,21 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .otp-actions{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
 .otp-actions .btn.s{background:transparent;color:#f5f5f5;border-color:#333}
 .otp-note{margin-top:14px;font-size:12px;color:#777}
+
+/* ---------- Hamburger quick-nav (additive; original .side/.shell untouched) ---------- */
+.hbfab{display:none;position:fixed;bottom:18px;right:18px;z-index:70;width:48px;height:48px;border-radius:50%;background:var(--pr);color:var(--btx);border:0;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 10px 24px #0004;align-items:center;justify-content:center}
+body.hbon .hbfab{display:flex}
+.hbfab:active{transform:scale(.94)}
+#hbOvl{position:fixed;inset:0;background:#0007;z-index:68;display:none}
+#hbOvl.on{display:block}
+#hbDraw{position:fixed;top:0;left:0;height:100vh;width:min(78vw,300px);background:var(--cd);z-index:69;transform:translateX(-100%);transition:transform .25s ease;box-shadow:6px 0 30px #0004;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px}
+#hbDraw.on{transform:translateX(0)}
+#hbDraw a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;cursor:pointer;color:var(--mu);font-weight:600;white-space:nowrap}
+#hbDraw a:hover{background:var(--bg);color:var(--tx)}
+#hbDraw a.on{background:var(--pr);color:var(--btx)}
 </style>
 </head><body><div id=nbs></div>
-<div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
+<div id="cn"></div><div id="app"></div><button id=hbBtn class=hbfab aria-label="Menu" type=button>☰</button><div id=hbOvl></div><div id=hbDraw></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -562,6 +574,7 @@ function ntAsk(){
 onAuthStateChanged(auth,u=>{
  if(REG)return;
  clr(1);modal();
+ document.body.classList.remove('hbon');
  if(P.get('hotel'))return u?run(()=>cust(u)):run(()=>signInAnonymously(auth));
  if(u&&!u.isAnonymous){
   if(PENDING&&PENDING.uid===u.uid)return;
@@ -602,6 +615,7 @@ function lockSvg(){return `<svg viewBox="0 0 120 120" fill=none aria-hidden="tru
 
 function showOtp(email,sending){
  modal();
+ document.body.classList.remove('hbon');
  $('#app').innerHTML=`<div class=ax><div class="axc otp" id=otpCard>
   <div class=otp-lock>${lockSvg()}</div>
   <h1 class=axh>6 digit code</h1>
@@ -669,8 +683,8 @@ async function route(u){S={uid:u.uid};
  idle()}
 
 let GO=false;
-function landing(){modal();$('#app').innerHTML=`<div class=ax><div class=axland><svg class=ridge viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80V120Z" fill="#f5b335" opacity=".07"/><path d="M0 92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80" fill="none" stroke="#f5b335" stroke-width="1.2" opacity=".55" vector-effect="non-scaling-stroke"/></svg><div class=axlogo>${MARK}</div><div class=eb>BY NABIN KHANAL</div><h1>आजदेखि आफ्नो<br><span>व्यवसाय डिजिटल</span> बनाउनुहोस्</h1><p>मेनु, अर्डर, टेबल, भान्सा, बिलिङ र रिपोर्ट, सबै एउटै ठाउँमा। रेष्टुरेन्ट, क्याफे र होटलका लागि।</p><ul class=feat><li><i>०१</i><div><b>QR टेबल अर्डर</b><small>ग्राहकले टेबलबाटै अर्डर गर्न सक्छन्</small></div></li><li><i>०२</i><div><b>भान्सा डिस्प्ले</b><small>अर्डर तुरुन्तै भान्सामा पुग्छ</small></div></li><li><i>०३</i><div><b>प्रत्यक्ष रिपोर्ट</b><small>बिक्री र हिसाब एकै ठाउँमा</small></div></li></ul><button class=axgo data-act=start>सुरु गर्नुहोस् <span>→</span></button><div class=axlfoot><b>HIMAL : POS</b> · v1.02</div></div></div>`}
-function login(reg){modal();if(!GO)return landing();
+function landing(){modal();document.body.classList.remove('hbon');$('#app').innerHTML=`<div class=ax><div class=axland><svg class=ridge viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80V120Z" fill="#f5b335" opacity=".07"/><path d="M0 92L46 64L92 84L150 34L204 78L258 52L312 86L356 58L400 80" fill="none" stroke="#f5b335" stroke-width="1.2" opacity=".55" vector-effect="non-scaling-stroke"/></svg><div class=axlogo>${MARK}</div><div class=eb>BY NABIN KHANAL</div><h1>आजदेखि आफ्नो<br><span>व्यवसाय डिजिटल</span> बनाउनुहोस्</h1><p>मेनु, अर्डर, टेबल, भान्सा, बिलिङ र रिपोर्ट, सबै एउटै ठाउँमा। रेष्टुरेन्ट, क्याफे र होटलका लागि।</p><ul class=feat><li><i>०१</i><div><b>QR टेबल अर्डर</b><small>ग्राहकले टेबलबाटै अर्डर गर्न सक्छन्</small></div></li><li><i>०२</i><div><b>भान्सा डिस्प्ले</b><small>अर्डर तुरुन्तै भान्सामा पुग्छ</small></div></li><li><i>०३</i><div><b>प्रत्यक्ष रिपोर्ट</b><small>बिक्री र हिसाब एकै ठाउँमा</small></div></li></ul><button class=axgo data-act=start>सुरु गर्नुहोस् <span>→</span></button><div class=axlfoot><b>HIMAL : POS</b> · v1.02</div></div></div>`}
+function login(reg){modal();document.body.classList.remove('hbon');if(!GO)return landing();
  const pw=(n,l,a)=>`<label>${l}</label><div class=axpw><input name=${n} type=password required minlength=${reg?8:6} autocomplete=${a}><button type=button class=axshow data-act=eye>Show</button></div>`;
  $('#app').innerHTML=`<div class=ax><div class=axcol><div class="axc${reg?' wide':''}"><div class=axl>${MARK}</div><h1 class=axh>${reg?'Create account':'Welcome'}</h1><p class=axs>${reg?'Create your restaurant account · 7-day free trial':'Sign in with your email or staff ID'}</p><form class=axf data-f=${reg?'reg':'login'}>${reg?`<div class=axrow><div><label>Restaurant name *</label><input name=name required></div><div><label>Phone *</label><input name=phone type=tel required></div></div><label>Address / city *</label><input name=address required><div class=axrow><div><label>PAN / VAT (optional)</label><input name=pan></div><div><label>Owner WhatsApp (reports)</label><input name=wa type=tel placeholder="98XXXXXXXX"></div></div><div class=axrow><div><label>Owner full name *</label><input name=owner required></div><div><label>Email *</label><input name=id type=email required autocomplete=email></div></div>${pw('pw','Password * (min 8)','new-password')}${pw('pw2','Confirm password *','new-password')}`:`<label>Email / Staff ID</label><input name=id required autocomplete=username autocapitalize=off>${pw('pw','Password','current-password')}`}<button class="btn axbtn">${reg?'Start free trial':'Sign in'}</button></form>${reg?'':'<a href=# class=axlink data-act=fgt>Forgot password?</a>'}<a href=# class=axlink data-act=${reg?'toLogin':'toReg'}>${reg?'Already registered? Sign in':'New restaurant? Register free'}</a></div><div class=axbrandb><b>HIMAL : POS</b><span>BY NABIN KHANAL · v1.02</span></div></div></div>`}
 
@@ -709,6 +723,7 @@ A.fgt=()=>modal(`<form data-f=fpw><h3>Reset password</h3><p class=mu style="marg
 F.fpw=d=>run(async()=>{const id=d.id.trim().toLowerCase();if(!id.includes('@')||id.endsWith(SD))throw Error('Staff passwords are reset by the owner. Please contact the owner.');try{await sendPasswordResetEmail(auth,id)}catch(e){if(e.code!=='auth/user-not-found')throw e}modal();toast('If this email is registered, a reset link was sent. Check your Spam folder too.');return 1});
 
 function shell(){const tabs=S.locked?(S.role==='owner'?['billing']:[]):(ACC[S.role]||[]);if(!tabs.includes(S.page))S.page=tabs[0];
+ document.body.classList.add('hbon');
  $('#app').innerHTML=`<div class=shell><aside class=side><div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role}</small></div></div>${tabs.map(t=>`<a data-go=${t}>${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}<a data-act=out>${ico(IC.out)}Sign out</a></aside><main class=main><div id=bn></div><div id=pg></div></main></div>`;
  hub();go()}
 const PG={dash,orders,pos,menu,tables,staff,reports,billing,settings,kitchen,admin,rooms,bookings,roomMenu},lockMsg=()=>$('#pg').innerHTML='<div class=card><h3>Subscription expired</h3><p class=mu>Please ask the restaurant owner to renew the plan.</p></div>';
@@ -1365,6 +1380,20 @@ track=function(){if(!C.oid)return;C.un&&C.un();C.un=sub(`orders/${C.hid}/${C.oid
  if(o.status==='cancelled')return $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order was cancelled</b><span class="bd er">cancelled</span></div></div>`;
  const i=SS.indexOf(o.status);
  $('#trk').innerHTML=`<div class=card style="margin-bottom:14px"><div class=row><b>Your order · ${Rs(o.total)}</b><span class="bd ok">${o.status}</span></div><div class=steps style="margin-top:12px">${SS.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div></div>`})};
+
+/* ---------- Hamburger quick-nav (opens a drawer that duplicates the sidebar links) ---------- */
+function hbBuild(){
+ const tabs=S.locked?(S.role==='owner'?['billing']:[]):(ACC[S.role]||[]);
+ const draw=$('#hbDraw');if(!draw)return;
+ draw.innerHTML=`<div class=sbrand><div class=sbl>${MARK}</div><div><b>HIMAL : POS</b><small>${esc(S.hotel?.name||'Company Admin')} · ${S.role||''}</small></div></div>${tabs.map(t=>`<a data-go=${t} class="${t===S.page?'on':''}">${ico(IC[t])}${LB[t]}</a>`).join('')}<span style=flex:1></span><a data-act=theme>${ico(IC.theme)}Theme</a>${S.role&&S.role!=='admin'?`<a data-act=pwM>${ico(IC.key)}My password</a>`:''}${S.role?`<a data-act=out>${ico(IC.out)}Sign out</a>`:''}`;
+}
+function hbOpen(){hbBuild();$('#hbDraw')?.classList.add('on');$('#hbOvl')?.classList.add('on')}
+function hbClose(){$('#hbDraw')?.classList.remove('on');$('#hbOvl')?.classList.remove('on')}
+document.addEventListener('click',e=>{
+ if(e.target.id==='hbBtn')return hbOpen();
+ if(e.target.id==='hbOvl')return hbClose();
+ if(e.target.closest('#hbDraw [data-go],#hbDraw [data-act]'))return hbClose();
+});
 
 console.log('Himal POS loaded');
 </script></body></html>
