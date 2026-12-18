@@ -38,6 +38,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 #md .card.wide{width:min(820px,100%)}
 #md .card:has(.lx){width:min(860px,100%);padding:0;background:transparent;border:0;box-shadow:none}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:99;display:grid;gap:8px}.toast{background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;animation:up .25s;max-width:300px}.toast.err{background:var(--er);color:#fff}
+#nbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:98;display:grid;gap:8px;pointer-events:none}
+.nbn{pointer-events:auto;display:flex;align-items:center;gap:11px;background:var(--cd);color:var(--tx);border:1px solid var(--br);border-radius:18px;padding:10px 14px;box-shadow:0 12px 32px #0005;cursor:pointer;animation:nbIn .35s cubic-bezier(.2,.8,.2,1);transition:opacity .3s,transform .3s}
+.nbn.out{opacity:0;transform:translateY(-12px)}
+.nbi{width:38px;height:38px;border-radius:12px;background:var(--pr);color:var(--btx);display:grid;place-items:center;font-size:18px;flex:none}
+.nbt{flex:1;min-width:0;display:grid;gap:1px}.nbt b{font-size:14px}.nbt small{color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbtm{color:var(--mu);font-size:11px;align-self:flex-start}
+.nask{cursor:default}.nask .nbt small{white-space:normal}.nask .btn{padding:6px 10px;font-size:12px}
+@keyframes nbIn{from{opacity:0;transform:translateY(-16px) scale(.98)}}
 #ld{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:100}#ld.on{display:grid}#ld i{width:38px;height:38px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(1turn)}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -371,7 +379,7 @@ h1,h2,h3{letter-spacing:.2px;font-weight:700}
 .otp-actions .btn.s{background:transparent;color:#f5f5f5;border-color:#333}
 .otp-note{margin-top:14px;font-size:12px;color:#777}
 </style>
-</head><body>
+</head><body><div id=nbs></div>
 <div id="cn"></div><div id="app"></div><div id="md"></div><div id="toasts"></div><div id="ld"><i></i></div><div id="pb"></div>
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyBwWD9hKyMHaSCV0NlJyqxUULHw6wBn3L0",authDomain:"himal-point-of-sale.firebaseapp.com",databaseURL:"https://himal-point-of-sale-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"himal-point-of-sale",storageBucket:"himal-point-of-sale.firebasestorage.app",messagingSenderId:"355678021879",appId:"1:355678021879:web:f8df918f81d2654a0e0bf2",measurementId:"G-YRK621Z0TN"};
@@ -480,7 +488,7 @@ let _lt=0;document.addEventListener('touchend',ev=>{const n=Date.now();if(n-_lt<
 
 /* ---------- Shared live data: one listener per data set ---------- */
 function stopHub(){HK.forEach(u=>u());HK=[];HKID=null}
-function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;const p='hotels/'+S.hid;
+function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;NT.seen=null;setTimeout(ntAsk,1200);const p='hotels/'+S.hid;
  HK.push(onValue(ref(db,p+'/rooms'),s=>{S.rooms=s.val()||{};refresh()}));
  HK.push(onValue(ref(db,p+'/bookings'),s=>{S.bk=s.val()||{};refresh()}));
  HK.push(onValue(ref(db,p+'/income'),s=>{S.II=s.val()||{};mergeRO()}));
@@ -488,9 +496,67 @@ function hub(){if(!S.hid||HKID===S.hid)return;stopHub();HKID=S.hid;const p='hote
  /* only the last 30 days of orders are downloaded: much faster for busy restaurants */
  HK.push(onValue(query(ref(db,'orders/'+S.hid),orderByChild('ts'),startAt(Date.now()-ORDER_WINDOW)),s=>{const all=s.val()||{};
   S.OO=S.ord=Object.fromEntries(Object.entries(all).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).slice(-500));
-  beepChk(Object.values(S.OO).filter(x=>x.status==='pending').length);mergeRO()}));
+  beepChk(Object.values(S.OO).filter(x=>x.status==='pending').length);ntCheck(S.OO);mergeRO()}));
 }
 function mergeRO(){S.ro={...(S.OO||{}),...incRows(S.II)};refresh()}
+
+/* ---------- Smart alerts: new order + bill request ----------
+   Slide-down banner, desktop alert when the tab is in the background,
+   unread count in the browser tab title, short vibration on phones.
+   Only NEW events alert; orders already on screen never repeat. */
+const NT={seen:null,unread:0},NT_BASE=document.title;
+const ntGet=k=>{try{return localStorage.getItem(k)}catch{return null}},ntSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const ntTitle=()=>{document.title=(NT.unread?`(${NT.unread}) `:'')+NT_BASE};
+const ntClear=()=>{if(NT.unread){NT.unread=0;ntTitle()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntClear()});
+window.addEventListener('focus',ntClear);
+const ntGo=(...pages)=>{const ok=ACC[S.role]||[],p=pages.find(x=>ok.includes(x));if(!p)return;ntClear();S.page=p;go()};
+function ntBanner(icon,title,body,onTap){
+ const host=$('#nbs');if(!host)return;
+ const b=document.createElement('div');b.className='nbn';
+ b.innerHTML=`<span class=nbi>${icon}</span><div class=nbt><b>${esc(title)}</b><small>${esc(body)}</small></div><small class=nbtm>now</small>`;
+ b.onclick=()=>{b.remove();onTap&&onTap()};
+ host.append(b);
+ while(host.children.length>3)host.firstElementChild.remove();
+ setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),300)},5000);
+}
+function ntSystem(tag,title,body,onTap){
+ if(!document.hidden||!('Notification' in window)||Notification.permission!=='granted')return;
+ try{const n=new Notification(title,{body,tag,renotify:true});n.onclick=()=>{window.focus();n.close();onTap&&onTap()}}catch{}
+}
+function ntNotify(tag,icon,title,body,onTap){
+ NT.unread++;ntTitle();ntBanner(icon,title,body,onTap);ntSystem(tag,title,body,onTap);
+ if(navigator.vibrate){try{navigator.vibrate([180,80,180])}catch{}}
+}
+function ntCheck(orders){
+ const now=new Map();
+ Object.entries(orders||{}).forEach(([id,x])=>{
+  if(!x||x.status==='cancelled')return;
+  if(x.status==='pending')now.set('o:'+id,x);
+  if(x.billRequested&&!x.pay)now.set('b:'+id,x);
+ });
+ if(NT.seen){
+  now.forEach((x,k)=>{
+   if(NT.seen.has(k))return;
+   if(k[0]==='o'){
+    const n=(x.items||[]).reduce((s,i)=>s+(+i.qty||0),0);
+    ntNotify(k,'🛎️',`New order · Table ${x.table||'-'}`,`${n} item(s) · ${Rs(tot(x))}`,()=>ntGo('kitchen','orders'));
+   }else{
+    ntNotify(k,'🧾',`Bill requested · Table ${x.table||'-'}`,`${Rs(tot(x))} · tap to collect payment`,()=>ntGo('orders','pos'));
+   }
+  });
+ }
+ NT.seen=new Set(now.keys());
+}
+function ntAsk(){
+ if(!('Notification' in window)||Notification.permission!=='default'||ntGet('himal_alert_ask'))return;
+ const host=$('#nbs');if(!host)return;
+ const b=document.createElement('div');b.className='nbn nask';
+ b.innerHTML='<span class=nbi>🔔</span><div class=nbt><b>Turn on order alerts?</b><small>Get a desktop alert for new orders and bill requests when this tab is in the background.</small></div><span class=row style="gap:6px;flex-wrap:nowrap"><button class="btn sm s" data-x=n>Later</button><button class="btn sm" data-x=y>Allow</button></span>';
+ b.onclick=async e=>{const x=e.target.dataset.x;if(!x)return;ntSet('himal_alert_ask','1');b.remove();
+  if(x==='y'){try{const r=await Notification.requestPermission();toast(r==='granted'?'Order alerts are on':'Alerts are blocked in browser settings',r==='granted'?'':'err')}catch{}}};
+ host.append(b);
+}
 
 /* ---------- Auth ---------- */
 onAuthStateChanged(auth,u=>{
